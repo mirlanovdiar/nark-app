@@ -203,6 +203,13 @@ h1.disp{font-weight:500}
 .step input{min-width:44px;font-size:15px}
 .hid{display:none}.ex{display:contents}
 .app{overflow:clip}
+.bnw{display:flex;flex-direction:column;gap:8px}
+.bn{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:24px}.bn::-webkit-scrollbar{display:none}
+.bns{flex:0 0 100%;min-height:172px;border-radius:24px;scroll-snap-align:start;position:relative;overflow:hidden;text-align:left;padding:18px;display:flex;align-items:stretch}
+.bnt{display:flex;flex-direction:column;gap:8px;max-width:60%;position:relative;z-index:1;align-items:flex-start}
+.bnb{margin-top:auto;min-height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;font-weight:600;font-size:14px}
+.bni{position:absolute;right:-6px;top:50%;transform:translateY(-50%)}
+.bnd{display:flex;justify-content:center;gap:6px}.bnd i{width:6px;height:6px;border-radius:3px;background:#CBD3C6;transition:width .2s}.bnd i.on{width:18px;background:var(--pine)}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 </style>
 </head>
@@ -341,11 +348,19 @@ SCR.home=()=>{
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${ms.map((x,i)=>`<button class="tile" data-act="open" data-v="${x.d.id}"><div class="ph" style="display:flex;align-items:center;justify-content:center">${PH[x.d.id]?food(x.d.id,'90%','104px'):art(x.d.id,100)}<span class="mp tn" style="position:absolute">${Math.round(x.m)}%</span></div><div class="nm">${esc(x.d.name)}</div><div class="pr" style="flex-direction:column;align-items:flex-start;gap:2px"><span class="tn">${fmt(x.p)} ${SOM}</span><span class="tn" style="font-size:12px;color:var(--mut);font-weight:400">${T('өздүк нарк','себестоимость')} ${fmt(x.c)}</span></div></button>`).join('')}</div>
  </div>${tabs('home')}`};
 
+// home banners; an ad is one more entry here
+const banners=()=>[
+ {bg:'radial-gradient(120% 120% at 100% 0%,#3D7A55,#1F4A32 62%)',fg:'#fff',bb:'#CFE8BC',bc:'#17261C',img:'burger',k:T('Жаңы тамак','Новое блюдо'),t:T('Канчага сатуу керек? 1 мүнөттө билиңиз','За сколько продавать? Узнайте за минуту'),b:T('Эсептөө','Посчитать'),a:'go',v:'new'},
+ {bg:'linear-gradient(135deg,#FBF1C7,#F6DF8E)',fg:'#17261C',bb:'#17261C',bc:'#fff',img:'plov',k:T('Прайс-карточка','Прайс-карточка'),t:T('Бааларыңызды WhatsApp’ка жөнөтүңүз','Отправьте свои цены в WhatsApp'),b:T('Жасоо','Сделать'),a:'card',v:''},
+ {bg:'linear-gradient(135deg,#E3F0D6,#BFDDA6)',fg:'#17261C',bb:'#1F4A32',bc:'#fff',img:'manty',k:T('Жазылуу','Подписка'),t:T('Бардык тамактарыңыз бир жерде','Все ваши блюда в одном месте'),b:T('Тарифтер','Тарифы'),a:'go',v:'plan'}
+];
+const bannerRow=()=>`<div class="bnw"><div class="bn" id="bn">${banners().map(x=>`<button class="bns" data-act="${x.a}" data-v="${x.v}" style="background:${x.bg};color:${x.fg}"><span class="bnt"><span style="font-size:13px;font-weight:600;opacity:.8">${x.k}</span><span class="disp" style="font-size:21px;line-height:1.2">${x.t}</span><span class="bnb" style="background:${x.bb};color:${x.bc}">${x.b} →</span></span><span class="bni">${food(x.img,'156px','150px')}</span></button>`).join('')}</div><div class="bnd" aria-hidden="true">${banners().map((x,i)=>`<i class="${i===(UI.bn||0)?'on':''}"></i>`).join('')}</div></div>`;
+document.addEventListener('scroll',e=>{const t=e.target;if(t.id!=='bn')return;UI.bn=Math.round(t.scrollLeft/(t.firstElementChild.offsetWidth+10));t.nextElementSibling.querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i===UI.bn))},true);
 function homeZero(){
  const top=`<div class="hd"><div class="t"><div style="font-size:13px;color:var(--mut);font-weight:600">Нарк</div><h1 class="disp">${T('Тамактарым','Мои блюда')}</h1></div>${lang()}</div>`;
- if(!S.dishes.length)return `${top}<div class="scr"><div class="card" style="text-align:center;padding:28px 20px;display:flex;flex-direction:column;gap:14px;align-items:center">${food('burger','180px','150px')}<div class="disp" style="font-size:22px">${T('Биринчи тамагыңызды кошуңуз','Добавьте первое блюдо')}</div><div style="font-size:15px;line-height:1.45;color:var(--mut)">${T('Атын жана курамын жазыңыз, анан азыктардын баасын коюңуз.','Напишите название и состав, потом поставьте цены продуктов.')}</div><button class="btn p" data-act="go" data-v="new">${ic('plus',20,'#fff',2.4)}${T('Тамак кошуу','Добавить блюдо')}</button></div></div>${tabs('home')}`;
- const tiles=S.dishes.map((d,i)=>{const c=calc(d).cost,pr=sale(d),ok=d.ings.length&&!noPrice(d);return `<button class="tile" data-act="open" data-v="${d.id}"><div class="ph" style="display:flex;align-items:center;justify-content:center">${d.photo?shot(d.photo,'100%','120px',14):art0(d.id,100)}${ok?`<span class="mp tn" style="position:absolute">${Math.round(margin(pr,c))}%</span>`:''}</div><div class="nm">${esc(d.name)}</div><div class="tn" style="font-size:13px;color:var(--mut);margin-top:4px">${ok?T('наркы ','себест. ')+fmt(c)+' · '+T('баасы ','цена ')+fmt(pr)+' '+SOM:T('баа жетишпейт','не хватает цен')}</div></button>`}).join('');
- return `${top}<div class="scr"><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${tiles}</div></div>${tabs('home')}`}
+ if(!S.dishes.length)return `${top}<div class="scr">${bannerRow()}<div class="card" style="text-align:center;padding:24px 20px;display:flex;flex-direction:column;gap:14px;align-items:center"><div class="disp" style="font-size:22px">${T('Биринчи тамагыңызды кошуңуз','Добавьте первое блюдо')}</div><div style="font-size:15px;line-height:1.45;color:var(--mut)">${T('Атын жана курамын жазыңыз, анан азыктардын баасын коюңуз.','Напишите название и состав, потом поставьте цены продуктов.')}</div><button class="btn p" data-act="go" data-v="new">${ic('plus',20,'#fff',2.4)}${T('Тамак кошуу','Добавить блюдо')}</button></div></div>${tabs('home')}`;
+ const tiles=S.dishes.map((d,i)=>{const c=calc(d).cost,pr=sale(d),ok=d.ings.length&&!noPrice(d);return `<button class="tile" data-act="open" data-v="${d.id}"><div class="ph" style="display:flex;align-items:center;justify-content:center">${d.photo?shot(d.photo,'100%','120px',14):art0(d.id,100)}${ok?`<span class="mp tn" style="position:absolute">${Math.round(margin(pr,c))}%</span>`:''}</div><div class="nm">${esc(d.name)}</div><div class="tn" style="font-size:13px;color:var(--mut);margin-top:4px;padding:0 4px">${ok?T('наркы ','себест. ')+fmt(c)+' · '+T('баасы ','цена ')+fmt(pr)+' '+SOM:T('баа жетишпейт','не хватает цен')}</div></button>`}).join('');
+ return `${top}<div class="scr">${bannerRow()}<b class="disp" style="font-size:19px;padding:4px 4px 0">${T('Тамактар','Блюда')}</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${tiles}</div></div>${tabs('home')}`}
 const noPrice=d=>d.ings.filter(i=>i.t!=='prep'&&!(S.products[i.id].p>0)).length;
 function dishBody(d){
  const c=calc(d);const vals=optVals(d);const price=sale(d);const m=margin(price,c.cost);
@@ -653,6 +668,7 @@ function render(){
  v.dataset.s=s;v.innerHTML=SCR[s]();
  if(key){const el=v.querySelector(`[data-k="${CSS.escape(key)}"]`)||document.querySelector(`#sheet [data-k="${CSS.escape(key)}"]`);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}
  const ch=$('chat');if(ch)ch.scrollTop=ch.scrollHeight;
+ const bn=$('bn');if(bn&&UI.bn)bn.scrollLeft=UI.bn*(bn.firstElementChild.offsetWidth+10);
  renderSheet();save();
 }
 function renderSheet(){const sh=$('sheet'),ov=$('ov');if(UI.sheet&&SHEET[UI.sheet]){const k=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.k:null;const pos=document.activeElement&&document.activeElement.selectionStart;sh.innerHTML=SHEET[UI.sheet]();sh.classList.add('on');ov.classList.add('on');if(k&&sh.contains(sh.querySelector(`[data-k="${k}"]`)||document.body)){const el=sh.querySelector(`[data-k="${k}"]`);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}}else{sh.classList.remove('on');ov.classList.remove('on')}}
@@ -707,6 +723,7 @@ document.addEventListener('click',e=>{
   case 'chip':{const c=CAT[+v];let id=Object.keys(S.products).find(k=>S.products[k].n[1]===c.n[1]);if(!id)id=addProduct(c.n[1],c.u);addIngs(dish(),[['p',id,c.u==='pc'?1:100]]);render();break}
   case 'ready':{const [id,f]=v.split(':');dish().ings.find(i=>i.id===id).ready=f==='1';render();break}
   case 'more':UI.more=!UI.more;render();break;
+  case 'card':{const ok=S.dishes.find(d=>d.ings.length&&!noPrice(d));if(ok){S.dishId=ok.id;go('dish');openSheet('menu')}else{toast(T('Алгач бир тамакты баалары менен эсептеңиз','Сначала посчитайте блюдо с ценами'));go('new')}break}
   case 'sheet':openSheet(v);break;
   case 'close':closeSheet();break;
   case 'step':{const p=b.dataset.p;const cur=getPath(p);const d=parseFloat(b.dataset.d);setPath(p,Math.round((cur+d)*100)/100);if(['dish','prep','quick','wz'].includes(S.screen))render();break}
