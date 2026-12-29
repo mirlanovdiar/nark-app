@@ -177,7 +177,7 @@ h1.disp{font-weight:600}
 /* список состава: ровные столбцы */
 .row{gap:12px;padding:6px 0;min-height:56px}
 .row .nm{font-weight:500;font-size:16px}
-.row .step{width:150px;height:44px;border:1px solid var(--line);border-radius:999px}
+.row .step{width:158px;height:44px;border:1px solid var(--line);border-radius:999px}
 .row .step button{width:40px;height:44px;background:transparent;flex:none;color:var(--pine)}
 .row .step button svg{stroke:var(--pine);stroke-width:1.8}
 .row .step input{flex:1;width:0;min-width:0;text-align:right;font-weight:600;padding:0 3px 0 0}
@@ -200,7 +200,8 @@ h1.disp{font-weight:600}
 .fld{min-width:0}.fld input{min-width:0;width:100%}
 #sheet .card>div>label,#sheet .card>div>div{min-width:0}
 #sheet{overflow-x:hidden}
-.step input{min-width:44px;font-size:15px}
+.step input{min-width:52px;font-size:15px}
+.card .step{min-width:166px}.card .step u{flex:none;width:18px;margin:0 0 0 1px}
 .hid{display:none}.ex{display:contents}
 .app{overflow:clip}
 .scr.mid>:first-child{margin-top:auto}.scr.mid>:last-child{margin-bottom:auto}
@@ -234,7 +235,7 @@ const SOM='сом';
 const fmt=n=>Math.round(n).toLocaleString('ru-RU').replace(/\u00a0|\u202f/g,' ');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const IC={
- dish:'<path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 8V6M10 6h4"/>',bask:'<path d="M5 9h14l-1.5 9a2 2 0 0 1-2 1.7h-7a2 2 0 0 1-2-1.7L5 9zM9 9l3-5 3 5"/>',
+ bowl:'<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7c-1-1 1-2 0-4M14 7c-1-1 1-2 0-4"/>',dish:'<path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 8V6M10 6h4"/>',bask:'<path d="M5 9h14l-1.5 9a2 2 0 0 1-2 1.7h-7a2 2 0 0 1-2-1.7L5 9zM9 9l3-5 3 5"/>',
  ai:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>',card:'<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zM3 10h18"/>',
  back:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
  search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>',send:'<path d="M5 12h14M13 6l6 6-6 6"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4V8z"/><circle cx="12" cy="13" r="3.5"/>',
@@ -316,7 +317,7 @@ function art0(id,sz){const h=[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0);
 // ---------- ui helpers ----------
 const lang=(dark)=>`<div class="lang${dark?' dark':''}" role="group" aria-label="${T('Тил','Язык')}"><button class="${S.lang==='kg'?'on':''}" data-act="lang" data-v="kg">KG</button><button class="${S.lang==='ru'?'on':''}" data-act="lang" data-v="ru">RU</button></div>`;
 const hd=(title,sub,back)=>`<div class="hd">${back?`<button class="ib" data-act="go" data-v="${back}" aria-label="${T('Артка','Назад')}">${ic('back',22,'var(--ink)')}</button>`:''}<div class="t"><h1 class="disp">${title}</h1>${sub?`<div class="s">${sub}</div>`:''}</div>${lang()}</div>`;
-const tabs=a=>{const t=[['home','dish',T('Тамактар','Блюда')],['products','bask',T('Азыктар','Продукты')],['ai','ai',T('ИИ','ИИ')],['plan','card',T('Тариф','Тариф')]];
+const tabs=a=>{const t=[['home','dish',T('Тамактар','Блюда')],['products','bask',T('Азыктар','Продукты')],DEMO?['ai','ai',T('ИИ','ИИ')]:['preps','bowl',T('Даярдама','Заготовки')],['plan','card',T('Тариф','Тариф')]];
  const h=t.map(x=>`<button class="${a===x[0]?'on':''}" data-act="go" data-v="${x[0]}"><span>${ic(x[1],22,a===x[0]?'var(--pine)':'var(--mut)',a===x[0]?2.1:1.8)}</span>${x[2]}</button>`);
  h.splice(2,0,`<button class="fab" data-act="go" data-v="new" aria-label="${T('Жаңы тамак','Новое блюдо')}"><i>${ic('plus',26,'#fff',2.2)}</i></button>`);
  return `<nav class="tabs">${h.join('')}</nav>`};
@@ -366,7 +367,8 @@ function homeZero(){
  if(!S.dishes.length)return `${top}<div class="scr">${bannerRow()}<div class="card" style="text-align:center;padding:24px 20px;display:flex;flex-direction:column;gap:14px;align-items:center"><div class="disp" style="font-size:22px">${T('Биринчи тамагыңызды кошуңуз','Добавьте первое блюдо')}</div><div style="font-size:15px;line-height:1.45;color:var(--mut)">${T('Атын жана курамын жазыңыз, анан азыктардын баасын коюңуз.','Напишите название и состав, потом поставьте цены продуктов.')}</div><button class="btn p" data-act="go" data-v="new">${ic('plus',20,'#fff',2.4)}${T('Тамак кошуу','Добавить блюдо')}</button></div></div>${tabs('home')}`;
  const tiles=S.dishes.map((d,i)=>{const c=calc(d).cost,pr=sale(d),ok=d.ings.length&&!noPrice(d);return `<button class="tile" data-act="open" data-v="${d.id}"><div class="ph" style="display:flex;align-items:center;justify-content:center">${d.photo?shot(d.photo,'100%','120px',14):art0(d.id,100)}${ok?`<span class="mp tn" style="position:absolute">${Math.round(margin(pr,c))}%</span>`:''}</div><div class="nm">${esc(d.name)}</div><div class="tn" style="font-size:13px;color:var(--mut);margin-top:4px;padding:0 4px">${ok?T('наркы ','себест. ')+fmt(c)+' · '+T('баасы ','цена ')+fmt(pr)+' '+SOM:T('баа жетишпейт','не хватает цен')}</div></button>`}).join('');
  return `${top}<div class="scr">${bannerRow()}<b class="disp" style="font-size:19px;padding:4px 4px 0">${T('Тамактар','Блюда')}</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${tiles}</div></div>${tabs('home')}`}
-const noPrice=d=>d.ings.filter(i=>i.t!=='prep'&&!(S.products[i.id].p>0)).length;
+const prodIds=d=>[...new Set(d.ings.flatMap(i=>i.t==='prep'?S.preps[i.id].items.map(x=>x.p):[i.id]))];
+const noPrice=d=>prodIds(d).filter(id=>!(S.products[id].p>0)).length;
 function dishBody(d){
  const c=calc(d);const vals=optVals(d);const price=sale(d);const m=margin(price,c.cost);
  const rows=d.ings.map((i,k)=>`<div class="row"><div class="nm">${i.ready&&S.products[i.id].c?`<span style="font-size:12px;color:var(--mut);display:block">${T('даяр салмак','готовый вес')}</span>`:''}${i.t!=='prep'&&!(S.products[i.id].p>0)?`<button data-act="editp" data-v="${i.id}" style="text-align:left;min-height:44px;font-weight:600">${ingName(i)}<br><span class="chip" style="background:var(--safs);color:var(--safd)">${T('баасын коюңуз','укажите цену')} ›</span></button>`:i.t==='prep'?`<button data-act="prep" data-v="${i.id}" style="text-align:left;min-height:44px;display:flex;align-items:center;flex-wrap:wrap;font-weight:600"><span>${ingName(i)}<span class="chip">${T('заготовка','заготовка')} ›</span></span></button>`:ingName(i)}</div>${step(`ing.${k}.q`,i.q,stepOf(i),ingUnit(i))}<div class="c tn" id="ic${k}">${fmt(ingCost(i))}</div></div>`).join('');
@@ -383,27 +385,27 @@ SCR.dish=()=>{
  <div style="display:flex;align-items:center;gap:10px;margin-top:4px"><input id="dn" data-k="dn" value="${esc(d.name)}" aria-label="${T('Тамактын аты','Название блюда')}" style="border:0;background:transparent;font:600 28px 'Roboto Condensed',sans-serif;flex:1;min-width:0;outline:0;padding:0;min-height:48px;color:var(--ink)">${DEMO?`<button class="aib" data-act="sheet" data-v="photo" style="background:transparent;color:var(--pine);border:1px solid var(--line);font-weight:500">${ic('ai',18,'var(--pine)',1.8)}${ph?T('Жаңы сүрөт','Новое фото'):T('ИИ-сүрөт','ИИ-фото')}</button>`:`<label class="aib" style="background:transparent;color:var(--pine);border:1px solid var(--line);font-weight:500;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:44px">${ic('cam',18,'var(--pine)',1.8)}${d.photo?T('Алмаштыруу','Заменить фото'):T('Сүрөт кошуу','Добавить фото')}<input id="ph" type="file" accept="image/*" class="vh"></label>`}</div>
  <div class="scr0"></div>
  ${!DEMO&&noPrice(d)?`<div style="background:var(--safs);color:var(--safd);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:600;line-height:1.4">${T('Баасы жок азыктар бар, эсеп азырынча толук эмес.','Не у всех продуктов есть цена, расчёт пока неполный.')}</div>`:''}
- <div class="lbl">${T('1. Курамы','1. Состав')}</div>
- <div class="card" style="padding:0 14px 4px">${rows?`<div class="rowh"><span style="flex:1">${T('Азык','Продукт')}</span><span style="width:152px;text-align:center">${T('Саны','Сколько')}</span><span style="width:36px;text-align:right">${T('сом','сом')}</span></div>`:''}${rows||`<div style="padding:14px 0;color:var(--mut)">${T('Биринчи азыкты кошуңуз','Добавьте первый продукт')}</div>`}</div>
+ <div class="lbl">${T('Курамы','Состав')}</div>
+ <div class="card" style="padding:0 14px 4px">${rows?`<div class="rowh"><span style="flex:1">${T('Азык','Продукт')}</span><span style="width:160px;text-align:center">${T('Саны','Сколько')}</span><span style="width:36px;text-align:right">${T('сом','сом')}</span></div>`:''}${rows||`<div style="padding:14px 0;color:var(--mut)">${T('Биринчи азыкты кошуңуз','Добавьте первый продукт')}</div>`}</div>
  <button class="btn o" style="border:2px dashed #8FB3A1;color:var(--pine);background:transparent" data-act="sheet" data-v="add">${ic('plus',20,'var(--pine)',2.4)}${T('Азык же заготовка кошуу','Добавить продукт или заготовку')}</button>
  ${DEMO?'':`<button class="btn s" data-act="more" aria-expanded="${!!UI.more}">${UI.more?T('Жашыруу','Скрыть подробности'):T('Дагы: чыгымдар, заказ, КБЖУ','Ещё: расходы, заказ, КБЖУ')}</button>`}
- <div class="${DEMO||UI.more?'ex':'hid'}"><div class="lbl">${T('2. Башка чыгымдар','2. Остальные расходы')}</div>
+ <div class="${DEMO||UI.more?'ex':'hid'}"><div class="lbl">${T('Башка чыгымдар','Остальные расходы')}</div>
  <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">${T('Майда-барат','Мелочи')}</b><b class="tn" id="smallv">${fmt(c.small)} ${SOM}</b></div><div style="font-size:13px;color:var(--mut);margin:4px 0 10px;line-height:1.4">${T('Туз, май, жыттуу заттар. Азыктардан пайыз.','Соль, масло, специи. Процент от продуктов.')}</div><div class="pills">${[0,3,5,8].map(v=>`<button class="${d.small===v?'on':''}" data-act="small" data-v="${v}">${v}%</button>`).join('')}</div>
  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><b style="font-size:15px">${T('Таңгак, сом','Упаковка, сом')}</b><div class="fld" style="width:110px;height:44px"><input inputmode="decimal" data-bind="pack" data-k="pack" value="${d.pack}" aria-label="${T('Таңгак','Упаковка')}" style="text-align:right"></div></div>
  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><div><b style="font-size:15px">${T('Менин убактым','Моё время')}</b><div class="tn" style="font-size:12px;color:var(--mut)" id="timev">${fmt(c.time)} ${SOM}</div></div>${step('time',d.time,1,T('мин','мин'))}</div>
  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span style="font-size:14px;font-weight:600">${T('Саатына, сом','Ставка в час, сом')}</span><div class="fld" style="width:110px;height:44px"><input inputmode="decimal" data-bind="rate" data-k="rate" value="${d.rate}" aria-label="${T('Ставка','Ставка')}" style="text-align:right"></div></div>
  ${d.time>0?`<div style="margin-top:10px;background:var(--safs);color:var(--safd);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.4;font-weight:600">${T('Эмгегиңиз да акча турат. Аны эсептебесеңиз, баа өтө арзан чыгат.','Ваш труд тоже стоит денег. Без него цена получится слишком низкой.')}</div>`:''}</div>
- </div><div class="lbl">${T('3. Сатуу баасы','3. Цена продажи')}</div>
+ </div><div class="lbl">${T('Сатуу баасы','Цена продажи')}</div>
  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:15px;padding:0 4px">${T('Кандай баада сатасыз?','По какой цене продаёте?')}</b><div class="pills" style="width:200px;background:#E6ECE8"><button class="${d.mode==='markup'?'on':''}" data-act="mode" data-v="markup" style="font-size:14px">${T('Үстөк','Наценка')}</button><button class="${d.mode==='margin'?'on':''}" data-act="mode" data-v="margin" style="font-size:14px">${T('Маржа','Маржа')}</button></div></div>
  <div class="opts">${opts}</div>
  <div class="card"><div style="display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:13px;color:var(--mut);font-weight:600">${T('Бир порциядан киреше','Заработок с порции')}</div><div class="disp tn" style="font-size:28px;font-weight:600;color:var(--ok)">${fmt(profit)} ${SOM}</div></div><span class="badge tn ${bcls(m)}">${Math.round(m)}%</span></div>
  <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:14px;font-weight:600">${T('Өз баам','Своя цена')}</span><div class="fld" style="width:130px;height:44px"><input inputmode="numeric" data-bind="custom" data-k="custom" placeholder="${price}" value="${d.custom>0?d.custom:''}" aria-label="${T('Өз баасы','Своя цена')}" style="text-align:right"><span>${SOM}</span></div></div>
  ${d.time>0?`<div style="margin-top:12px;padding-top:12px;border-top:2px dashed var(--line);font-size:14px;line-height:1.45;color:var(--mut)">${T('Бул суммага өз эмгегиңиз ('+fmt(c.time)+' сом) кирген. Аны албаганда киреше '+fmt(profit+c.time)+' сом.','В этой сумме вы уже заплатили себе за время ('+fmt(c.time)+' сом). Без него прибыль была бы '+fmt(profit+c.time)+' сом.')}</div>`:''}</div>
- <div class="${DEMO||UI.more?'ex':'hid'}"><div class="lbl">${T('4. Заказ','4. Заказ на выезд')}</div>
+ <div class="${DEMO||UI.more?'ex':'hid'}"><div class="lbl">${T('Заказ','Заказ на выезд')}</div>
  <div class="card"><div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:16px">${T('Канча порция','Сколько порций')}</b>${step('qty',q,5,T('шт','шт'))}</div>
  <div style="display:flex;gap:6px;margin-top:12px">${[[T('Түшүм','Выручка'),price*q,'var(--paper)','var(--ink)'],[T('Чыгым','Расходы'),c.cost*q,'var(--paper)','var(--ink)'],[T('Таза','Чистыми'),profit*q,'var(--mint)','#0B4B2C']].map(x=>`<div style="flex:1;background:${x[2]};border-radius:12px;padding:8px 10px"><div style="font-size:12px;color:var(--mut);font-weight:600">${x[0]}</div><div class="tn" style="font-size:15px;font-weight:600;color:${x[3]}">${fmt(x[1])}</div></div>`).join('')}</div>
  <div style="margin-top:12px;border-top:2px dashed var(--line);padding-top:8px"><div style="font-size:13px;font-weight:600;margin-bottom:2px">${T('Сатып алуу тизмеси','Список закупки')}</div>${shop.map(x=>rc(x.n,fmt(x.v))).join('')}${rc(T('Жалпы азыктар','Итого продукты'),fmt(c.ing*q)+' '+SOM,true)}</div></div>
- ${DEMO||(d.ings.length&&d.ings.every(i=>i.t==='prep'||S.products[i.id].k))?`<div class="lbl">${T('5. КБЖУ (бир порция)','5. КБЖУ на порцию')} <span class="chip" style="margin-left:6px">349+</span></div>
+ ${DEMO||(d.ings.length&&prodIds(d).every(x=>S.products[x].k))?`<div class="lbl">${T('КБЖУ (бир порция)','КБЖУ на порцию')} <span class="chip" style="margin-left:6px">349+</span></div>
  ${(()=>{const n=nutOf(d);const mx=Math.max(n[1]*4,n[2]*9,n[3]*4,1);const row=(l,v,u,col)=>`<div style="flex:1;background:var(--paper);border-radius:14px;padding:10px 8px;text-align:center"><div style="font-size:12px;font-weight:600;color:var(--mut)">${l}</div><div class="disp tn" style="font-size:20px;font-weight:600;color:${col}">${Math.round(v)}<span style="font-size:12px"> ${u}</span></div></div>`;return `<div class="card"><div style="display:flex;align-items:baseline;justify-content:space-between"><div><div style="font-size:13px;color:var(--mut);font-weight:600">${T('Калория','Калории')}</div><div class="disp tn" style="font-size:34px;font-weight:600">${fmt(n[0])} <span style="font-size:14px">${T('ккал','ккал')}</span></div></div><span class="badge b-g">${T('Автоматтык','Считается само')}</span></div><div style="display:flex;gap:8px;margin-top:12px">${row(T('Белок','Белки'),n[1],T('г','г'),'#1E7A52')}${row(T('Май','Жиры'),n[2],T('г','г'),'#8A5F00')}${row(T('Углевод','Углеводы'),n[3],T('г','г'),'#2F5FA8')}</div><div style="margin-top:12px">${seg([[n[1]*4/mx*33,'#1E7A52'],[n[2]*9/mx*33,'#D9A100'],[n[3]*4/mx*33,'#2F5FA8']])}</div><div style="font-size:12px;color:var(--mut);margin-top:10px;line-height:1.4">${T('Азыктардын жалпы маалыматынан эсептелди. Даяр тиркемеде ИИ белгисиз азыкты өзү тапат (500).','Считается из справочника продуктов. В готовом приложении ИИ сам найдёт данные для незнакомого продукта (тариф 500).')}</div></div>`})()}
  `:''}</div>
  <button class="btn s" data-act="sheet" data-v="menu">${ic('share',20,'var(--pine)',2)}${T('Баа карточкасын жасоо','Сделать прайс-карточку')}</button>
@@ -411,7 +413,22 @@ SCR.dish=()=>{
  </div>
  <div class="sticky" id="stk"><div><div style="font-size:12px;color:var(--mut);font-weight:600">${T('Өздүк нарк','Себестоимость')}</div><div class="disp tn" style="font-size:22px;font-weight:600" id="stc">${fmt(c.cost)} <span style="font-size:13px">${SOM}</span></div></div><div style="flex:1"></div><div style="text-align:right"><div style="font-size:12px;color:var(--mut);font-weight:600">${T('Баасы','Цена')}</div><div class="disp tn" style="font-size:22px;font-weight:600" id="stp">${fmt(price)} <span style="font-size:13px">${SOM}</span></div></div><span class="badge tn ${bcls(m)}" id="stm">${Math.round(m)}%</span></div>`};
 
+SCR.preps=()=>{const list=Object.entries(S.preps);
+ return `${hd(T('Даярдамалар','Заготовки'),T('Котлет, соус, камыр: бир жолу эсептейсиз','Котлета, соус, тесто: считаете один раз'))}<div class="scr">
+ ${list.length?list.map(([id,p])=>`<button class="card" data-act="prep" data-v="${id}" style="display:flex;align-items:center;gap:12px;text-align:left">${thumb(p.n[0]||'?',44)}<div style="flex:1;min-width:0"><b style="font-size:16px">${esc(p.n[0]||T('Аты жок','Без названия'))}</b><div style="font-size:13px;color:var(--mut)">${p.items.length?T(p.count+' даана чыгат','выходит '+p.count+' шт'):T('курамы бош','состав пуст')}</div></div><b class="tn">${fmt(prepUnit(p))} ${SOM}</b></button>`).join(''):`<div class="card" style="line-height:1.5;color:var(--mut)">${T('Даярдама — бир нече тамакка кеткен нерсе. Аны бир жолу эсептеп, анан тамакка даана менен кошосуз.','Заготовка — то, что идёт в несколько блюд. Посчитайте один раз и добавляйте в блюда штуками.')}</div>`}
+ <button class="btn p" data-act="newprep">${ic('plus',20,'#fff',2.4)}${T('Жаңы даярдама','Новая заготовка')}</button></div>${tabs('preps')}`};
+function prepEdit(){const pr=S.preps[UI.prepId];const sum=prepSum(pr);
+ return `${hd(T('Даярдама','Заготовка'),'',UI.prepBack||'preps')}<div class="scr">
+ <div class="fld" style="height:56px;background:#fff;border:1px solid var(--line);flex:none"><input id="pn" data-k="pn" value="${esc(pr.n[0])}" placeholder="${T('Аты: мисалы, котлет','Название: например, котлета')}" aria-label="${T('Аты','Название')}" autocomplete="off"></div>
+ <b style="font-size:15px;padding:0 4px">${T('Бир жолкуга эмне кетти? (чийки салмак)','Что положили на один замес? (сырой вес)')}</b>
+ <form id="pf" class="card" style="display:flex;gap:8px" novalidate><div class="fld" style="flex:1;height:52px"><input id="wi" data-k="wi" value="${esc(UI.wi||'')}" placeholder="${T('1 кг фарш','1 кг фарша')}" aria-label="${T('Азык жана салмагы','Продукт и вес')}"></div><button class="btn p" type="submit" style="width:52px;height:52px;flex:none;padding:0" aria-label="${T('Кошуу','Добавить')}">${ic('plus',22,'#fff',2.4)}</button></form>
+ ${pr.items.map((x,k)=>{const p=S.products[x.p];return `<div class="card"><div style="display:flex;align-items:center;gap:8px">${thumb(p.n[1],40)}<b style="flex:1;min-width:0;font-size:16px">${pname(p)}</b>${step(`prep.${k}.q`,x.q,x.q>=500?100:p.u==='pc'?1:10,unitL(p))}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><button data-act="editp" data-v="${x.p}" style="min-height:44px;font-size:13px;font-weight:600;color:var(--pine)">${p.p>0?(p.ref?T('болжолдуу баа','примерная цена'):T('бааны өзгөртүү','изменить цену')):T('баасын коюңуз','укажите цену')} ›</button><span class="tn" style="font-size:14px">${fmt(ppu(p)*x.q)} ${SOM}</span></div></div>`}).join('')}
+ <div class="card" style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:15px">${T('Канча даана чыкты?','Сколько штук получилось?')}</b>${step('prepcount',pr.count,1,T('шт','шт'))}</div>
+ <div class="hero" style="text-align:center;padding:18px"><div style="font-size:14px;font-weight:600;opacity:.8">${T('1 даананын наркы','Себестоимость 1 штуки')}</div><div class="disp tn" style="font-size:40px">${fmt(sum/pr.count)} <span style="font-size:16px">${SOM}</span></div></div>
+ <button data-act="delprep" style="min-height:48px;font-weight:600;color:#A33A2A">${T('Даярдаманы өчүрүү','Удалить заготовку')}</button>
+ </div>${foot(T('Сактоо','Сохранить'),'go',UI.prepBack||'preps')}`}
 SCR.prep=()=>{
+ if(!DEMO)return prepEdit();
  const pr=S.preps[UI.prepId];const sum=prepSum(pr);const raw=pr.items.reduce((s,x)=>s+(S.products[x.p].u==='g'?x.q:0),0);const cooked=raw*(1-pr.loss/100);
  return `${hd(T('Заготовка: ','Заготовка: ')+pr.n[S.lang==='kg'?0:1],T('Бир жолу эсептейсиз, бардык тамактарга колдоносуз','Считаете один раз, используете везде'),'dish')}
  <div class="scr"><div class="lbl">${T('1. Бир партияга эмне кетет','1. Что идёт на одну партию')}</div><div class="card" style="padding:6px 14px">${pr.items.map((x,k)=>`<div class="row"><div class="nm">${pname(S.products[x.p])}</div>${step(`prep.${k}.q`,x.q,x.q>=500?100:10,unitL(S.products[x.p]))}<div class="c tn" style="width:50px">${fmt(ppu(S.products[x.p])*x.q)}</div></div>`).join('')}</div>
@@ -582,7 +599,7 @@ function parseQuick(txt){
 function newDish(name,ings){const id='d'+Date.now();S.dishes.push({id,name,ings:ings.map(x=>({t:x[0],id:x[1],q:x[2],ready:!DEMO&&x[0]==='p'})),small:3,pack:DEMO?20:0,time:0,rate:300,mode:'markup',sel:1,custom:0,qty:10});S.dishId=id;save()}
 const SHEET={};
 const addIngs=(d,list)=>list.forEach(x=>{if(!d.ings.some(i=>i.id===x[1]))d.ings.push({t:'p',id:x[1],q:x[2],ready:true})});
-const rawNote=i=>{const p=S.products[i.id];if(!p.c)return '';const g=Math.round(rawQ(i));const dry=p.c>1;
+const rawNote=i=>{const p=S.products[i.id];if(!p||!p.c)return '';const g=Math.round(rawQ(i));const dry=p.c>1;
  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><div class="pills" style="width:190px">${[[1,T('Даяр','Готовый')],[0,dry?T('Кургак','Сухой'):T('Чийки','Сырой')]].map(x=>`<button class="${!!i.ready===!!x[0]?'on':''}" data-act="ready" data-v="${i.id}:${x[0]}" style="font-size:13px;min-height:44px">${x[1]}</button>`).join('')}</div>${i.ready?`<span style="font-size:13px;color:var(--mut)">≈ ${fmt(g)} г ${dry?T('кургак','сухих'):T('чийки','сырого')}</span>`:''}</div>`};
 const stepHead=(n,title,sub,back)=>`<div class="hd"><button class="ib" data-act="${back[0]}" data-v="${back[1]}" aria-label="${T('Артка','Назад')}">${ic('back',22,'var(--ink)')}</button><div class="t"><div style="font-size:13px;color:var(--mut);font-weight:600">${T(n+'-кадам, 4төн','Шаг '+n+' из 4')}</div><h1 class="disp">${title}</h1></div>${lang()}</div>
  <div style="display:flex;gap:6px;padding:0 16px 8px;flex:none">${[1,2,3,4].map(i=>`<i style="flex:1;height:5px;border-radius:3px;background:${i<=n?'var(--pine)':'var(--line)'}"></i>`).join('')}</div>${sub?`<div style="padding:0 20px 8px;font-size:14px;line-height:1.45;color:var(--mut);flex:none">${sub}</div>`:''}`;
@@ -601,18 +618,19 @@ SCR.wz=()=>{
   const chips=CAT.filter(c=>!has.includes(c.n[1])).sort((a,b)=>inName(b)-inName(a)).slice(0,6);
   return `${stepHead(2,T('Курамында эмне бар?','Что входит в 1 порцию?'),T('Даяр тамактагы салмагын жазыңыз.','Пишите вес в готовом блюде.'),['go','home'])}
  <div class="scr mid"><form id="wzf" class="card" style="display:flex;gap:8px" novalidate><div class="fld" style="flex:1;height:52px"><input id="wi" data-k="wi" value="${esc(UI.wi||'')}" placeholder="${T('100 г тоок эти','100 г куриного филе')}" aria-label="${T('Азык жана салмагы','Продукт и вес')}"></div><button class="btn p" type="submit" style="width:52px;height:52px;flex:none;padding:0" aria-label="${T('Кошуу','Добавить')}">${ic('plus',22,'#fff',2.4)}</button></form>
- ${d.ings.map((i,k)=>`<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px">${thumb(S.products[i.id].n[1],40)}<b style="font-size:16px;min-width:0;flex:1">${ingName(i)}</b>${step(`ing.${k}.q`,i.q,stepOf(i),ingUnit(i))}</div>${rawNote(i)}</div>`).join('')}
+ ${d.ings.map((i,k)=>`<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px">${i.t==='prep'?thumb(S.preps[i.id].n[1],40):thumb(S.products[i.id].n[1],40)}<b style="font-size:16px;min-width:0;flex:1">${ingName(i)}</b>${step(`ing.${k}.q`,i.q,stepOf(i),ingUnit(i))}</div>${rawNote(i)}</div>`).join('')}
+ ${Object.entries(S.preps).filter(([id])=>!d.ings.some(i=>i.id===id)).length?`<div class="chips" style="flex-wrap:wrap;overflow:visible">${Object.entries(S.preps).filter(([id])=>!d.ings.some(i=>i.id===id)).map(([id,p])=>`<button data-act="addprep" data-v="${id}">+ ${esc(p.n[0])}</button>`).join('')}</div>`:''}
  <div class="pg3">${chips.map(c=>`<button class="pc" data-act="chip" data-v="${CAT.indexOf(c)}">${thumb(c.n[1],66)}<span>${c.n[S.lang==='kg'?0:1]}</span><i>${ic('plus',16,'#fff',2.6)}</i></button>`).join('')}</div>
  </div>${foot(T('Андан ары: баалар','Дальше: цены'),'wz',3)}`}
  if(n===3)return `${stepHead(3,T('Канчадан аласыз?','Почём покупаете?'),T('Өзүңүз алган бааны жазыңыз: базардан же дүкөндөн.','Впишите, почём взяли сами: на базаре или в магазине.'),['wz',2])}
- <div class="scr mid">${d.ings.map(i=>{const pr=S.products[i.id];const per=pr.u==='pc'?pr.p/pr.q:pr.p/pr.q*1000;const unit=pr.u==='pc'?T('1 даана','1 шт'):pr.u==='ml'?T('1 литр','1 литр'):T('1 кг','1 кг');
-  return `<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px">${thumb(pr.n[1],48)}<div style="min-width:0;flex:1"><b style="font-size:16px">${pname(pr)}</b><div style="font-size:13px;color:var(--mut);margin-top:2px">${unit}</div></div><div class="fld" style="width:130px;height:48px;flex:none"><input inputmode="decimal" data-bind="wp.${i.id}" data-k="wp.${i.id}" value="${per>0&&!pr.ref?String(Math.round(per*10)/10).replace('.',','):''}" placeholder="${pr.ref?'≈ '+fmt(per):'0'}" aria-label="${pname(pr)}, ${unit}" style="text-align:right"><span>${SOM}</span></div></div>${pr.ref?`<div style="font-size:12px;color:var(--mut);margin-top:6px">${T('Жазбасаңыз, болжолдуу баа менен эсептейбиз','Не впишете, посчитаем по примерной цене')}</div>`:''}</div>`}).join('')}
+ <div class="scr mid">${prodIds(d).map(pid=>{const pr=S.products[pid];const per=pr.u==='pc'?pr.p/pr.q:pr.p/pr.q*1000;const unit=pr.u==='pc'?T('1 даана','1 шт'):pr.u==='ml'?T('1 литр','1 литр'):T('1 кг','1 кг');
+  return `<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px">${thumb(pr.n[1],48)}<div style="min-width:0;flex:1"><b style="font-size:16px">${pname(pr)}</b><div style="font-size:13px;color:var(--mut);margin-top:2px">${unit}</div></div><div class="fld" style="width:130px;height:48px;flex:none"><input inputmode="decimal" data-bind="wp.${pid}" data-k="wp.${pid}" value="${per>0&&!pr.ref?String(Math.round(per*10)/10).replace('.',','):''}" placeholder="${pr.ref?'≈ '+fmt(per):'0'}" aria-label="${pname(pr)}, ${unit}" style="text-align:right"><span>${SOM}</span></div></div>${pr.ref?`<div style="font-size:12px;color:var(--mut);margin-top:6px">${T('Жазбасаңыз, болжолдуу баа менен эсептейбиз','Не впишете, посчитаем по примерной цене')}</div>`:''}</div>`}).join('')}
  </div>${foot(T('Эсептөө','Посчитать'),'wz',4)}`;
  const c=calc(d),price=sale(d),profit=price-c.cost,miss=noPrice(d);
  return `${stepHead(4,esc(d.name),'',['wz',3])}<div class="scr">
  ${miss?`<div style="background:var(--safs);color:var(--safd);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:600">${T('Баары эле баасы менен эмес, эсеп толук эмес.','Не у всех продуктов есть цена, расчёт неполный.')}</div>`:''}
  <div class="hero" style="text-align:center;padding:20px"><div style="font-size:14px;font-weight:600;opacity:.8">${T('1 порциянын өздүк наркы','Себестоимость 1 порции')}</div><div class="disp tn" style="font-size:52px;line-height:1.15">${fmt(c.cost)} <span style="font-size:18px">${SOM}</span></div></div>
- ${d.ings.some(i=>S.products[i.id]&&S.products[i.id].ref)?`<div style="font-size:13px;color:var(--mut);text-align:center">${T('Айрым баалар болжолдуу, так эмес.','Часть цен примерные, это не точно.')}</div>`:''}
+ ${prodIds(d).some(x=>S.products[x].ref)?`<div style="font-size:13px;color:var(--mut);text-align:center">${T('Айрым баалар болжолдуу, так эмес.','Часть цен примерные, это не точно.')}</div>`:''}
  <div class="card">${d.ings.map(i=>rc(ingName(i),fmt(ingCost(i))+' '+SOM)).join('')}${c.small>0?rc(T('Майда-барат','Мелочи (соль, масло)')+' '+d.small+'%',fmt(c.small)+' '+SOM):''}
  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><b style="font-size:15px">${T('Таңгак, сом','Упаковка, сом')}</b><div class="fld" style="width:100px;height:44px"><input inputmode="decimal" data-bind="pack" data-k="pack" value="${d.pack}" aria-label="${T('Таңгак','Упаковка')}" style="text-align:right"></div></div></div>
  <b style="font-size:16px;padding:0 4px">${T('Канчага сатасыз?','За сколько продавать?')}</b>
@@ -644,7 +662,7 @@ SHEET.edp=()=>{
  <div class="card"><div style="font-size:14px;font-weight:600;margin-bottom:10px">${T('Кантип сатып алдыңыз?','Как вы покупали?')}</div><div style="display:flex;gap:10px"><label style="flex:1"><div style="font-size:12px;color:var(--mut);font-weight:600;margin-bottom:6px">${T('Таңгакта','В упаковке')}</div><div class="fld"><input inputmode="decimal" data-bind="pd.q" data-k="pdq" value="${d.q}"><span>${uname[d.u]}</span></div></label><label style="flex:1"><div style="font-size:12px;color:var(--mut);font-weight:600;margin-bottom:6px">${T('Баасы','Цена')}</div><div class="fld"><input inputmode="decimal" data-bind="pd.p" data-k="pdp" value="${d.p}"><span>${SOM}</span></div></label></div>
  <div style="margin-top:14px;background:var(--mint);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;font-weight:600;color:var(--pine)">${T('1 бирдиктин баасы','Цена за 1 '+(d.u==='pc'?'штуку':d.u==='g'?'грамм':'мл'))}</span><b class="disp tn" style="font-size:22px;color:var(--pine)" id="pdper">${per<10?per.toFixed(2).replace('.',','):fmt(per)} ${SOM}</b></div></div>
  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:14px">${T('Тазалагандан кийин чыгат','Выход после очистки')}</b><div style="font-size:13px;color:var(--mut);margin-top:2px;line-height:1.35">${T('Эт жана жашылча үчүн 75–90% коюңуз','Для мяса и овощей ставьте 75–90%')}</div></div><div class="fld" style="width:96px;height:44px"><input inputmode="numeric" data-bind="pd.y" data-k="pdy" value="${d.y}" style="text-align:right"><span>%</span></div></div></div>
- <button class="btn p" data-act="pdsave">${T('Сактоо','Сохранить')}</button>`};
+ <button class="btn p" data-act="pdsave">${T('Сактоо','Сохранить')}</button>${!DEMO&&UI.editP!=='new'?`<button data-act="delprod" style="min-height:48px;font-weight:600;color:#A33A2A">${T('Азыкты өчүрүү','Удалить продукт')}</button>`:''}`};
 SHEET.photo=()=>{
  const d=dish();const st=UI.pstyle||0;const gen=UI.pgen;const used=S.pused||0;const left=Math.max(0,10-used);
  const names=d.ings.map(i=>ingName(i));const styles=[T('Үстүнөн','Сверху'),T('Бурч менен','Под углом'),T('Караңгы фон','Тёмный фон')];
@@ -678,7 +696,8 @@ const $=id=>document.getElementById(id);
 const hist=[];
 function go(s,push=true){if(!DEMO&&(s==='scan'||s==='voice')){soon();return}if(push&&S.screen!==s)hist.push(S.screen);if(s==='scan'){UI.scan=null;startScan()}if(s==='voice')UI.voice=null;S.screen=s;closeSheet();render();if(!DEMO&&s==='new'){const el=$('nn');if(el)el.focus({preventScroll:true})}}
 function render(){
- if((['dish','wz'].includes(S.screen)&&!dish())||(!DEMO&&['welcome','prep','scan','voice'].includes(S.screen)))S.screen='home';
+ if((['dish','wz'].includes(S.screen)&&!dish())||(!DEMO&&['welcome','scan','voice','ai'].includes(S.screen)))S.screen='home';
+ if(S.screen==='prep'&&!S.preps[UI.prepId])S.screen='preps';
  const act=document.activeElement;const key=act&&act.dataset?act.dataset.k:null;const pos=act&&act.selectionStart;
  const v=$('view');const s=SCR[S.screen]?S.screen:'home';
  const keep=v.dataset.s===s&&['dish','products'].includes(s)&&false;
@@ -697,7 +716,7 @@ function setPath(path,val){
  if(path.startsWith('wp.')){const pr=S.products[path.slice(3)];if(pr.ref&&!pr.est)pr.est=pr.p/pr.q*(pr.u==='pc'?1:1000);pr.q=pr.u==='pc'?1:1000;if(val>0){pr.p=pr.prev=val;delete pr.ref}else if(pr.est){pr.p=pr.prev=pr.est;pr.ref=true}else pr.p=pr.prev=0;return}
  const d=dish();const a=path.split('.');
  if(a[0]==='ing'){const i=d.ings[+a[1]];if(val<=0){const rm=d.ings.splice(+a[1],1)[0];UNDO=()=>{d.ings.splice(+a[1],0,rm);render()};toast(T('Азык алынды','Продукт убран'),true);render();return}i[a[2]]=val;return}
- if(a[0]==='prep'){const pr=S.preps[UI.prepId];pr.items[+a[1]].q=Math.max(0,val);return}
+ if(a[0]==='prep'){const pr=S.preps[UI.prepId];if(!DEMO&&val<=0){const rm=pr.items.splice(+a[1],1)[0];UNDO=()=>{pr.items.splice(+a[1],0,rm);render()};toast(T('Азык алынды','Продукт убран'),true);render();return}pr.items[+a[1]].q=Math.max(0,val);return}
  if(path==='prepcount'){S.preps[UI.prepId].count=Math.max(1,Math.round(val));return}
  if(path==='qspent'){UI.quick.spent=Math.max(0,val);return}
  if(path==='qn'){UI.quick.n=Math.max(1,Math.round(val));return}
@@ -717,6 +736,7 @@ document.addEventListener('input',e=>{
  if(t.id==='aq'){UI.addQ=t.value;renderSheet();return}
  if(t.id==='qi')return;
  if(t.dataset.bind){
+  if(/^(ing|prep)\./.test(t.dataset.bind)&&(/[.,]$/.test(t.value)||!(parseFloat(t.value.replace(',','.'))>0)))return;
   if(t.dataset.bind.startsWith('wp.')){setPath(t.dataset.bind,parseFloat(t.value.replace(/\s/g,'').replace(',','.'))||0);save();return}
   const raw=t.value.replace(/\s/g,'').replace(',','.');let val=t.dataset.bind==='pd.name'?t.value:parseFloat(raw);if(t.dataset.bind!=='pd.name'&&isNaN(val))val=0;
   setPath(t.dataset.bind,val);
@@ -726,8 +746,8 @@ document.addEventListener('input',e=>{
   else{const k=t.dataset.k;const p=t.selectionStart;render();const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el){el.focus();try{el.setSelectionRange(p,p)}catch(e){}}}
  }
 });
-document.addEventListener('input',e=>{if(e.target.id==='nn'){UI.nn=e.target.value}if(e.target.id==='nc'){UI.nc=e.target.value}if(e.target.id==='wi'){UI.wi=e.target.value}});
-document.addEventListener('submit',e=>{if(e.target.id==='newf'){e.preventDefault();const name=(UI.nn||'').trim();if(!name){UI.nerr=true;render();$('nn').focus();return}if(!DEMO){newDish(clean(name)||name,[]);UI.nn=UI.wi='';UI.nerr=false;S.wz=2;go('wz');return}const txt=(UI.nc||'').trim();const ings=txt?parseQuick(txt):[];newDish(name,ings);UI.nn=UI.nc='';UI.nerr=false;go('dish');if(txt)toast(ings.length?T('Курамы чогулду: '+ings.length,'Собрали продуктов: '+ings.length):T('Курамын таанымай койдум, кол менен кошуңуз','Состав не распознал, добавьте вручную'));return}if(e.target.id==='wzf'){e.preventDefault();const t=(UI.wi||'').trim();if(!t)return;const list=parseFree(t);if(!list.length){toast(T('Азыктын атын жазыңыз','Напишите название продукта'));return}addIngs(dish(),list);UI.wi='';render();return}if(e.target.id==='chatf'){e.preventDefault();const i=$('chati');const v=i.value.trim();if(v)ask(v)}});
+document.addEventListener('input',e=>{if(e.target.id==='nn'){UI.nn=e.target.value}if(e.target.id==='nc'){UI.nc=e.target.value}if(e.target.id==='wi'){UI.wi=e.target.value}if(e.target.id==='pn'){S.preps[UI.prepId].n=[clean(e.target.value),clean(e.target.value)];save()}});
+document.addEventListener('submit',e=>{if(e.target.id==='newf'){e.preventDefault();const name=(UI.nn||'').trim();if(!name){UI.nerr=true;render();$('nn').focus();return}if(!DEMO){newDish(clean(name)||name,[]);UI.nn=UI.wi='';UI.nerr=false;S.wz=2;go('wz');return}const txt=(UI.nc||'').trim();const ings=txt?parseQuick(txt):[];newDish(name,ings);UI.nn=UI.nc='';UI.nerr=false;go('dish');if(txt)toast(ings.length?T('Курамы чогулду: '+ings.length,'Собрали продуктов: '+ings.length):T('Курамын таанымай койдум, кол менен кошуңуз','Состав не распознал, добавьте вручную'));return}if(e.target.id==='wzf'){e.preventDefault();const t=(UI.wi||'').trim();if(!t)return;const list=parseFree(t);if(!list.length){toast(T('Азыктын атын жазыңыз','Напишите название продукта'));return}addIngs(dish(),list);UI.wi='';render();return}if(e.target.id==='pf'){e.preventDefault();const t=(UI.wi||'').trim();if(!t)return;const list=parseFree(t);if(!list.length){toast(T('Азыктын атын жазыңыз','Напишите название продукта'));return}const pr=S.preps[UI.prepId];list.forEach(x=>{if(!pr.items.some(i=>i.p===x[1]))pr.items.push({p:x[1],q:x[2]})});UI.wi='';render();return}if(e.target.id==='chatf'){e.preventDefault();const i=$('chati');const v=i.value.trim();if(v)ask(v)}});
 function ask(q){UI.chat=UI.chat.length?UI.chat:[{r:'ai',t:T('Саламатсызбы! Эмнеден турарын жазыңыз же чектин сүрөтүн тартыңыз.','Здравствуйте! Напишите, из чего блюдо, или сфотографируйте чек.')}];UI.chat.push({r:'me',t:q});UI.typing=true;render();setTimeout(()=>{UI.typing=false;UI.chat.push({r:'ai',t:aiReply(q)});render()},650)}
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b){if(e.target.id==='ov')closeSheet();return}
@@ -747,7 +767,11 @@ document.addEventListener('click',e=>{
   case 'small':dish().small=+v;render();break;
   case 'mode':dish().mode=v;render();break;
   case 'opt':{const d=dish();d.sel=+v;d.custom=0;render();break}
-  case 'prep':UI.prepId=v;go('prep');break;
+  case 'prep':UI.prepBack=S.screen==='dish'?'dish':'preps';UI.prepId=v;UI.wi='';go('prep');break;
+  case 'newprep':{const id='r'+Date.now();S.preps[id]={n:['',''],items:[],loss:0,count:1};UI.prepId=id;UI.prepBack='preps';UI.wi='';go('prep');break}
+  case 'delprep':{const id=UI.prepId;if(S.dishes.some(d=>d.ings.some(i=>i.id===id))){toast(T('Бул даярдама тамакта колдонулуп жатат','Заготовка есть в блюде, сначала уберите её оттуда'));break}const rm=S.preps[id];delete S.preps[id];UNDO=()=>{S.preps[id]=rm;render()};go('preps');toast(T('Даярдама өчүрүлдү','Заготовка удалена'),true);break}
+  case 'addprep':dish().ings.push({t:'prep',id:v,q:1});render();break;
+  case 'delprod':{const id=UI.editP;if(S.dishes.some(d=>d.ings.some(i=>i.id===id))||Object.values(S.preps).some(r=>r.items.some(x=>x.p===id))){toast(T('Бул азык колдонулуп жатат','Продукт используется, сначала уберите его из блюда'));break}const rm=S.products[id];delete S.products[id];UNDO=()=>{S.products[id]=rm;render()};closeSheet();render();toast(T('Азык өчүрүлдү','Продукт удалён'),true);break}
   case 'undo':if(UNDO){UNDO();UNDO=null;$('toast').classList.remove('on')}break;
   case 'pick':UI.addPick=v;UI.addQty=(v.startsWith('prep')||(S.products[v]&&S.products[v].u==='pc'))?1:100;renderSheet();break;
   case 'addq':UI.addQty=+v;renderSheet();break;
@@ -766,7 +790,7 @@ document.addEventListener('click',e=>{
   case 'vrec':startVoice();break;
   case 'vadd':{const c=S.products.chk;c.prev=c.p;c.p=420;c.q=1000;const bn=S.products.bun;bn.prev=bn.p;bn.p=300;bn.q=10;toast(T('Азыктардын баасы жаңыланды','Цены продуктов обновлены'));go('products');break}
   case 'ask':ask(v);break;
-  case 'plan':toast(v==='0'?T('Бекер тариф тандалды','Выбран бесплатный тариф'):T('Тандалды: '+v+' сом (макет)','Выбрано: '+v+' сом (макет)'));break;
+  case 'plan':if(!DEMO){toast(T('Төлөм жакында кошулат, азыр баары акысыз','Оплата появится позже, сейчас всё бесплатно'));break}toast(v==='0'?T('Бекер тариф тандалды','Выбран бесплатный тариф'):T('Тандалды: '+v+' сом (макет)','Выбрано: '+v+' сом (макет)'));break;
   case 'pal':S.palette=+v;render();break;
   case 'pstyle':UI.pstyle=+v;UI.pgen=null;renderSheet();break;
   case 'pgen':{if(UI.pgen==='load')break;UI.pgen='load';renderSheet();setTimeout(()=>{UI.pgen='done';S.pused=(S.pused||0)+1;renderSheet()},1800);break}
