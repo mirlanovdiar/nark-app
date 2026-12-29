@@ -9,7 +9,7 @@
 <meta name="claude:search" content="Рабочий кликабельный макет мобильного приложения Нарк для домашних поваров: считает себестоимость блюда, наценку и цену, читает чеки и голос, прайс-карточка, заказ на выезд, тарифы. Два языка, кыргызский и русский. Похоже на калькулятор food cost.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&amp;family=Roboto+Condensed:wght@500;600&amp;display=swap" rel="stylesheet">
 <style>
 :root{--pine:#1F4A32;--pine2:#2F6B47;--saf:#CFE8BC;--ony:#17261C;--acc:#F5A340;--safs:#FBF1C7;--safd:#6B5200;--mint:#E3F0D6;--paper:#F7F5EF;--ink:#151A16;--mut:#5F6B62;--line:#E6E2D6;--red:#B42318;--reds:#FCE3E1;--ok:#0B6B3A;--card:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -19,7 +19,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--saf);outline-offset:2px}
 .app{position:relative;width:100%;max-width:430px;height:100%;background:var(--paper);overflow:hidden;display:flex;flex-direction:column}
-.disp{font-family:'Source Serif 4',Georgia,serif;letter-spacing:-.005em}
+.disp{font-family:'Roboto Condensed',sans-serif;letter-spacing:-.005em}
 .tn{font-variant-numeric:tabular-nums}
 .scr{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 16px 20px;display:flex;flex-direction:column;gap:12px;animation:in .22s ease-out}
 @keyframes in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
@@ -137,8 +137,8 @@ body{background:#E9EDE4}
 
 /* v3: тоньше и спокойнее */
 body{font-weight:400}
-.disp{font-weight:500}
-h1.disp{font-weight:500}
+.disp{font-weight:600}
+h1.disp{font-weight:600}
 .card{border-radius:20px}
 .btn{min-height:52px;font-weight:500}
 .btn.y,.btn.p{background:var(--pine);color:#fff}
@@ -157,7 +157,7 @@ h1.disp{font-weight:500}
 .tile{background:#fff!important;border:1px solid var(--line);padding:8px 8px 12px;min-height:0;border-radius:20px}
 .tile .ph{height:116px;border-radius:14px;background-size:cover;background-position:center;position:relative}
 .tile .mp{top:14px;left:14px;font-weight:500;background:rgba(255,255,255,.92)}
-.tile .nm{font-weight:500;font-size:16px;margin:10px 4px 0;font-family:'Source Serif 4',Georgia,serif}
+.tile .nm{font-weight:500;font-size:16px;margin:10px 4px 0;font-family:'Roboto Condensed',sans-serif}
 .tile .pr{padding:6px 4px 0;font-weight:500}
 .tile .go{display:none}
 .opt{border-radius:18px}
@@ -203,6 +203,7 @@ h1.disp{font-weight:500}
 .step input{min-width:44px;font-size:15px}
 .hid{display:none}.ex{display:contents}
 .app{overflow:clip}
+.scr.mid>:first-child{margin-top:auto}.scr.mid>:last-child{margin-bottom:auto}
 .pg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .pc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:1.25;text-align:center;position:relative;min-width:0;overflow-wrap:anywhere}
 .pc i{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:12px;background:var(--pine);display:flex;align-items:center;justify-content:center}
@@ -379,7 +380,7 @@ SCR.dish=()=>{
  const q=d.qty;const shop=d.ings.map(i=>({n:ingName(i),v:ingCost(i)*q})).slice(0,4);
  const di=Math.max(0,S.dishes.findIndex(x=>x.id===d.id));const ph=(S.photo||{})[d.id];
  return `<div class="scr" style="padding-top:0"><div style="margin:0 -16px;position:relative"><div style="height:260px;border-radius:0 0 28px 28px;background:${TC[di%4]};display:flex;align-items:flex-end;justify-content:center;padding-bottom:16px">${d.photo?`<div style="position:absolute;inset:0;border-radius:0 0 28px 28px;background:url(${d.photo}) center/cover"></div>`:PH[d.id]?food(d.id,'82%','176px'):art(d.id,160)}</div><div style="position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center"><button class="ib" data-act="go" data-v="home" aria-label="${T('Артка','Назад')}" style="background:rgba(255,255,255,.92)">${ic('back',22,'var(--ink)')}</button><div style="background:rgba(255,255,255,.92);border-radius:12px;padding:0 4px">${lang()}</div></div>${ph?`<span style="position:absolute;left:16px;bottom:16px;background:rgba(255,255,255,.92);font-size:12px;font-weight:500;padding:5px 12px;border-radius:999px">${T('ИИ-фото','ИИ-фото')}</span>`:''}</div>
- <div style="display:flex;align-items:center;gap:10px;margin-top:4px"><input id="dn" data-k="dn" value="${esc(d.name)}" aria-label="${T('Тамактын аты','Название блюда')}" style="border:0;background:transparent;font:500 26px 'Source Serif 4',Georgia,serif;flex:1;min-width:0;outline:0;padding:0;min-height:48px;color:var(--ink)">${DEMO?`<button class="aib" data-act="sheet" data-v="photo" style="background:transparent;color:var(--pine);border:1px solid var(--line);font-weight:500">${ic('ai',18,'var(--pine)',1.8)}${ph?T('Жаңы сүрөт','Новое фото'):T('ИИ-сүрөт','ИИ-фото')}</button>`:`<label class="aib" style="background:transparent;color:var(--pine);border:1px solid var(--line);font-weight:500;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:44px">${ic('cam',18,'var(--pine)',1.8)}${d.photo?T('Алмаштыруу','Заменить фото'):T('Сүрөт кошуу','Добавить фото')}<input id="ph" type="file" accept="image/*" class="vh"></label>`}</div>
+ <div style="display:flex;align-items:center;gap:10px;margin-top:4px"><input id="dn" data-k="dn" value="${esc(d.name)}" aria-label="${T('Тамактын аты','Название блюда')}" style="border:0;background:transparent;font:600 28px 'Roboto Condensed',sans-serif;flex:1;min-width:0;outline:0;padding:0;min-height:48px;color:var(--ink)">${DEMO?`<button class="aib" data-act="sheet" data-v="photo" style="background:transparent;color:var(--pine);border:1px solid var(--line);font-weight:500">${ic('ai',18,'var(--pine)',1.8)}${ph?T('Жаңы сүрөт','Новое фото'):T('ИИ-сүрөт','ИИ-фото')}</button>`:`<label class="aib" style="background:transparent;color:var(--pine);border:1px solid var(--line);font-weight:500;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:44px">${ic('cam',18,'var(--pine)',1.8)}${d.photo?T('Алмаштыруу','Заменить фото'):T('Сүрөт кошуу','Добавить фото')}<input id="ph" type="file" accept="image/*" class="vh"></label>`}</div>
  <div class="scr0"></div>
  ${!DEMO&&noPrice(d)?`<div style="background:var(--safs);color:var(--safd);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:600;line-height:1.4">${T('Баасы жок азыктар бар, эсеп азырынча толук эмес.','Не у всех продуктов есть цена, расчёт пока неполный.')}</div>`:''}
  <div class="lbl">${T('1. Курамы','1. Состав')}</div>
@@ -586,19 +587,25 @@ const rawNote=i=>{const p=S.products[i.id];if(!p.c)return '';const g=Math.round(
 const stepHead=(n,title,sub,back)=>`<div class="hd"><button class="ib" data-act="${back[0]}" data-v="${back[1]}" aria-label="${T('Артка','Назад')}">${ic('back',22,'var(--ink)')}</button><div class="t"><div style="font-size:13px;color:var(--mut);font-weight:600">${T(n+'-кадам, 4төн','Шаг '+n+' из 4')}</div><h1 class="disp">${title}</h1></div>${lang()}</div>
  <div style="display:flex;gap:6px;padding:0 16px 8px;flex:none">${[1,2,3,4].map(i=>`<i style="flex:1;height:5px;border-radius:3px;background:${i<=n?'var(--pine)':'var(--line)'}"></i>`).join('')}</div>${sub?`<div style="padding:0 20px 8px;font-size:14px;line-height:1.45;color:var(--mut);flex:none">${sub}</div>`:''}`;
 const foot=(label,act,v)=>`<div style="padding:10px 16px 22px;flex:none"><button class="btn p" data-act="${act}" data-v="${v||''}">${label}</button></div>`;
-function wzName(){return `${stepHead(1,T('Тамактын аты','Как называется блюдо?'),'',['go','home'])}
- <div class="scr"><form id="newf" class="card" novalidate><div class="fld" style="height:56px"><input id="nn" data-k="nn" value="${esc(UI.nn||'')}" placeholder="${T('Мисалы: тоок менен макарон','Например: макароны с курицей')}" aria-label="${T('Тамактын аты','Название блюда')}"></div>${UI.nerr?`<div style="color:#A33A2A;font-size:14px;margin-top:8px">${T('Атын жазыңыз','Впишите название')}</div>`:''}<button class="btn p" type="submit" style="margin-top:14px">${T('Андан ары','Дальше')}</button></form></div>`}
+function wzName(){return `<div class="hd"><button class="ib" data-act="go" data-v="home" aria-label="${T('Артка','Назад')}">${ic('back',22,'var(--ink)')}</button><div class="t"></div>${lang()}</div>
+ <div style="display:flex;gap:6px;padding:0 16px;flex:none">${[1,2,3,4].map(i=>`<i style="flex:1;height:5px;border-radius:3px;background:${i<=1?'var(--pine)':'var(--line)'}"></i>`).join('')}</div>
+ <div class="scr mid"><form id="newf" novalidate style="display:flex;flex-direction:column;gap:14px;text-align:center">
+ <div style="font-size:13px;color:var(--mut);font-weight:600">${T('1-кадам, 4төн','Шаг 1 из 4')}</div>
+ <h1 class="disp" style="margin:0;font-size:30px;line-height:1.15">${T('Тамактын аты','Как называется блюдо?')}</h1>
+ <div class="fld" style="height:60px;background:#fff;border:1px solid var(--line)"><input id="nn" data-k="nn" value="${esc(UI.nn||'')}" placeholder="${T('Мисалы: тоок менен макарон','Например: макароны с курицей')}" aria-label="${T('Тамактын аты','Название блюда')}" autocomplete="off" enterkeyhint="next" style="text-align:center;font-size:18px"></div>
+ ${UI.nerr?`<div style="color:#A33A2A;font-size:14px">${T('Атын жазыңыз','Впишите название')}</div>`:''}
+ <button class="btn p" type="submit">${T('Андан ары','Дальше')}</button></form></div>`}
 SCR.wz=()=>{
  const d=dish();const n=S.wz||2;
  if(n===2){const has=d.ings.map(i=>S.products[i.id]&&S.products[i.id].n[1]);const inName=c=>c===catOf(d.name)||c.m.some(w=>(' '+d.name.toLowerCase()).includes(' '+w));
   const chips=CAT.filter(c=>!has.includes(c.n[1])).sort((a,b)=>inName(b)-inName(a)).slice(0,6);
   return `${stepHead(2,T('Курамында эмне бар?','Что входит в 1 порцию?'),T('Даяр тамактагы салмагын жазыңыз.','Пишите вес в готовом блюде.'),['go','home'])}
- <div class="scr"><form id="wzf" class="card" style="display:flex;gap:8px" novalidate><div class="fld" style="flex:1;height:52px"><input id="wi" data-k="wi" value="${esc(UI.wi||'')}" placeholder="${T('100 г тоок эти','100 г куриного филе')}" aria-label="${T('Азык жана салмагы','Продукт и вес')}"></div><button class="btn p" type="submit" style="width:52px;height:52px;flex:none;padding:0" aria-label="${T('Кошуу','Добавить')}">${ic('plus',22,'#fff',2.4)}</button></form>
+ <div class="scr mid"><form id="wzf" class="card" style="display:flex;gap:8px" novalidate><div class="fld" style="flex:1;height:52px"><input id="wi" data-k="wi" value="${esc(UI.wi||'')}" placeholder="${T('100 г тоок эти','100 г куриного филе')}" aria-label="${T('Азык жана салмагы','Продукт и вес')}"></div><button class="btn p" type="submit" style="width:52px;height:52px;flex:none;padding:0" aria-label="${T('Кошуу','Добавить')}">${ic('plus',22,'#fff',2.4)}</button></form>
  ${d.ings.map((i,k)=>`<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px">${thumb(S.products[i.id].n[1],40)}<b style="font-size:16px;min-width:0;flex:1">${ingName(i)}</b>${step(`ing.${k}.q`,i.q,stepOf(i),ingUnit(i))}</div>${rawNote(i)}</div>`).join('')}
  <div class="pg3">${chips.map(c=>`<button class="pc" data-act="chip" data-v="${CAT.indexOf(c)}">${thumb(c.n[1],66)}<span>${c.n[S.lang==='kg'?0:1]}</span><i>${ic('plus',16,'#fff',2.6)}</i></button>`).join('')}</div>
  </div>${foot(T('Андан ары: баалар','Дальше: цены'),'wz',3)}`}
  if(n===3)return `${stepHead(3,T('Канчадан аласыз?','Почём покупаете?'),T('Өзүңүз алган бааны жазыңыз: базардан же дүкөндөн.','Впишите, почём взяли сами: на базаре или в магазине.'),['wz',2])}
- <div class="scr">${d.ings.map(i=>{const pr=S.products[i.id];const per=pr.u==='pc'?pr.p/pr.q:pr.p/pr.q*1000;const unit=pr.u==='pc'?T('1 даана','1 шт'):pr.u==='ml'?T('1 литр','1 литр'):T('1 кг','1 кг');
+ <div class="scr mid">${d.ings.map(i=>{const pr=S.products[i.id];const per=pr.u==='pc'?pr.p/pr.q:pr.p/pr.q*1000;const unit=pr.u==='pc'?T('1 даана','1 шт'):pr.u==='ml'?T('1 литр','1 литр'):T('1 кг','1 кг');
   return `<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px">${thumb(pr.n[1],48)}<div style="min-width:0;flex:1"><b style="font-size:16px">${pname(pr)}</b><div style="font-size:13px;color:var(--mut);margin-top:2px">${unit}</div></div><div class="fld" style="width:130px;height:48px;flex:none"><input inputmode="decimal" data-bind="wp.${i.id}" data-k="wp.${i.id}" value="${per>0&&!pr.ref?String(Math.round(per*10)/10).replace('.',','):''}" placeholder="${pr.ref?'≈ '+fmt(per):'0'}" aria-label="${pname(pr)}, ${unit}" style="text-align:right"><span>${SOM}</span></div></div>${pr.ref?`<div style="font-size:12px;color:var(--mut);margin-top:6px">${T('Жазбасаңыз, болжолдуу баа менен эсептейбиз','Не впишете, посчитаем по примерной цене')}</div>`:''}</div>`}).join('')}
  </div>${foot(T('Эсептөө','Посчитать'),'wz',4)}`;
  const c=calc(d),price=sale(d),profit=price-c.cost,miss=noPrice(d);
@@ -669,7 +676,7 @@ function applyPal(){const p=PL[0];for(const k in p.v)document.documentElement.st
 // ---------- engine ----------
 const $=id=>document.getElementById(id);
 const hist=[];
-function go(s,push=true){if(!DEMO&&(s==='scan'||s==='voice')){soon();return}if(push&&S.screen!==s)hist.push(S.screen);if(s==='scan'){UI.scan=null;startScan()}if(s==='voice')UI.voice=null;S.screen=s;closeSheet();render()}
+function go(s,push=true){if(!DEMO&&(s==='scan'||s==='voice')){soon();return}if(push&&S.screen!==s)hist.push(S.screen);if(s==='scan'){UI.scan=null;startScan()}if(s==='voice')UI.voice=null;S.screen=s;closeSheet();render();if(!DEMO&&s==='new'){const el=$('nn');if(el)el.focus({preventScroll:true})}}
 function render(){
  if((['dish','wz'].includes(S.screen)&&!dish())||(!DEMO&&['welcome','prep','scan','voice'].includes(S.screen)))S.screen='home';
  const act=document.activeElement;const key=act&&act.dataset?act.dataset.k:null;const pos=act&&act.selectionStart;
