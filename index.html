@@ -217,6 +217,12 @@ h1.disp{font-weight:600}
 .bni{position:absolute;right:-6px;top:50%;transform:translateY(-50%)}
 .bnd{display:flex;justify-content:center;gap:6px}.bnd i{width:6px;height:6px;border-radius:3px;background:#CBD3C6;transition:width .2s}.bnd i.on{width:18px;background:var(--pine)}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.big2{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:14px;min-height:104px;border-radius:20px;padding:16px;background:var(--mint);color:var(--pine);text-align:left;font-weight:600;font-size:17px;line-height:1.2}
+.big2.main{background:var(--pine);color:#fff}
+.big2:active{transform:scale(.97)}
+.chips button.on{background:var(--pine);color:#fff}
+.sel{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:#fff;padding:0 12px;font-size:16px}
+.note{width:100%;resize:vertical;border:0;border-radius:14px;background:var(--paper);padding:12px 14px;font-size:16px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -277,7 +283,7 @@ const seed=()=>({
 });
 const DEMO=/[?&]demo/.test(location.search);
 const KEY=DEMO?'nark.v3':'nark.zero';
-const blank=()=>({lang:'kg',screen:'home',dishId:null,palette:0,products:{},preps:{},dishes:[]});
+const blank=()=>({lang:'kg',screen:'home',dishId:null,palette:0,products:{},preps:{},dishes:[],orders:[],region:''});
 function load(){try{const j=localStorage.getItem(KEY);if(j){const o=JSON.parse(j);if(o&&o.dishes)return o}}catch(e){}return DEMO?seed():blank()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast(T('Телефондо орун жетишсиз','Не хватает памяти, изменения не сохранились'))}}
 S=load();
@@ -317,7 +323,9 @@ function art0(id,sz){const h=[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0);
 // ---------- ui helpers ----------
 const lang=(dark)=>`<div class="lang${dark?' dark':''}" role="group" aria-label="${T('Тил','Язык')}"><button class="${S.lang==='kg'?'on':''}" data-act="lang" data-v="kg">KG</button><button class="${S.lang==='ru'?'on':''}" data-act="lang" data-v="ru">RU</button></div>`;
 const hd=(title,sub,back)=>`<div class="hd">${back?`<button class="ib" data-act="go" data-v="${back}" aria-label="${T('Артка','Назад')}">${ic('back',22,'var(--ink)')}</button>`:''}<div class="t"><h1 class="disp">${title}</h1>${sub?`<div class="s">${sub}</div>`:''}</div>${lang()}</div>`;
-const tabs=a=>{const t=[['home','dish',T('Тамактар','Блюда')],['products','bask',T('Азыктар','Продукты')],DEMO?['ai','ai',T('ИИ','ИИ')]:['preps','bowl',T('Даярдама','Заготовки')],['plan','card',T('Тариф','Тариф')]];
+const tabs=a=>{const t=[['home','dish',T('Тамактар','Блюда')],['products','bask',T('Азыктар','Продукты')],['plan','card',T('Тариф','Тариф')]];
+ t.splice(1,0,DEMO?['ai','ai',T('ИИ','ИИ')]:['orders','bowl',T('Заказдар','Заказы')]);
+ if(DEMO)[t[1],t[2]]=[t[2],t[1]];
  const h=t.map(x=>`<button class="${a===x[0]?'on':''}" data-act="go" data-v="${x[0]}"><span>${ic(x[1],22,a===x[0]?'var(--pine)':'var(--mut)',a===x[0]?2.1:1.8)}</span>${x[2]}</button>`);
  h.splice(2,0,`<button class="fab" data-act="go" data-v="new" aria-label="${T('Жаңы тамак','Новое блюдо')}"><i>${ic('plus',26,'#fff',2.2)}</i></button>`);
  return `<nav class="tabs">${h.join('')}</nav>`};
@@ -364,9 +372,9 @@ const bannerRow=()=>`<div class="bnw"><div class="bn" id="bn">${banners().map(x=
 document.addEventListener('scroll',e=>{const t=e.target;if(t.id!=='bn')return;UI.bn=Math.round(t.scrollLeft/(t.firstElementChild.offsetWidth+10));t.nextElementSibling.querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i===UI.bn))},true);
 function homeZero(){
  const top=`<div class="hd"><div class="t"><div style="font-size:13px;color:var(--mut);font-weight:600">Нарк</div><h1 class="disp">${T('Тамактарым','Мои блюда')}</h1></div>${lang()}</div>`;
- if(!S.dishes.length)return `${top}<div class="scr">${bannerRow()}<div class="card" style="text-align:center;padding:24px 20px;display:flex;flex-direction:column;gap:14px;align-items:center"><div class="disp" style="font-size:22px">${T('Биринчи тамагыңызды кошуңуз','Добавьте первое блюдо')}</div><div style="font-size:15px;line-height:1.45;color:var(--mut)">${T('Атын жана курамын жазыңыз, анан азыктардын баасын коюңуз.','Напишите название и состав, потом поставьте цены продуктов.')}</div><button class="btn p" data-act="go" data-v="new">${ic('plus',20,'#fff',2.4)}${T('Тамак кошуу','Добавить блюдо')}</button></div></div>${tabs('home')}`;
+ if(!S.dishes.length)return `${top}<div class="scr">${homeActions()}${bannerRow()}<div class="card" style="color:var(--mut);line-height:1.5">${T('Биринчи тамагыңызды кошуңуз: аты, курамы, азыктардын баасы.','Начните с блюда: название, состав, цены продуктов. Потом по нему можно считать заказы.')}</div></div>${tabs('home')}`;
  const tiles=S.dishes.map((d,i)=>{const c=calc(d).cost,pr=sale(d),ok=d.ings.length&&!noPrice(d);return `<button class="tile" data-act="open" data-v="${d.id}"><div class="ph" style="display:flex;align-items:center;justify-content:center">${d.photo?shot(d.photo,'100%','120px',14):art0(d.id,100)}${ok?`<span class="mp tn" style="position:absolute">${Math.round(margin(pr,c))}%</span>`:''}</div><div class="nm">${esc(d.name)}</div><div class="tn" style="font-size:13px;color:var(--mut);margin-top:4px;padding:0 4px">${ok?T('наркы ','себест. ')+fmt(c)+' · '+T('баасы ','цена ')+fmt(pr)+' '+SOM:T('баа жетишпейт','не хватает цен')}</div></button>`}).join('');
- return `${top}<div class="scr">${bannerRow()}<b class="disp" style="font-size:19px;padding:4px 4px 0">${T('Тамактар','Блюда')}</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${tiles}</div></div>${tabs('home')}`}
+ return `${top}<div class="scr">${homeActions()}${bannerRow()}<b class="disp" style="font-size:19px;padding:4px 4px 0">${T('Тамактар','Блюда')}</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${tiles}</div></div>${tabs('home')}`}
 const prodIds=d=>[...new Set(d.ings.flatMap(i=>i.t==='prep'?S.preps[i.id].items.map(x=>x.p):[i.id]))];
 const noPrice=d=>prodIds(d).filter(id=>!(S.products[id].p>0)).length;
 function dishBody(d){
@@ -414,9 +422,9 @@ SCR.dish=()=>{
  <div class="sticky" id="stk"><div><div style="font-size:12px;color:var(--mut);font-weight:600">${T('Өздүк нарк','Себестоимость')}</div><div class="disp tn" style="font-size:22px;font-weight:600" id="stc">${fmt(c.cost)} <span style="font-size:13px">${SOM}</span></div></div><div style="flex:1"></div><div style="text-align:right"><div style="font-size:12px;color:var(--mut);font-weight:600">${T('Баасы','Цена')}</div><div class="disp tn" style="font-size:22px;font-weight:600" id="stp">${fmt(price)} <span style="font-size:13px">${SOM}</span></div></div><span class="badge tn ${bcls(m)}" id="stm">${Math.round(m)}%</span></div>`};
 
 SCR.preps=()=>{const list=Object.entries(S.preps);
- return `${hd(T('Даярдамалар','Заготовки'),T('Котлет, соус, камыр: бир жолу эсептейсиз','Котлета, соус, тесто: считаете один раз'))}<div class="scr">
+ return `${hd(T('Даярдамалар','Заготовки'),T('Котлет, соус, камыр: бир жолу эсептейсиз','Котлета, соус, тесто: считаете один раз'),'products')}<div class="scr">
  ${list.length?list.map(([id,p])=>`<button class="card" data-act="prep" data-v="${id}" style="display:flex;align-items:center;gap:12px;text-align:left">${thumb(p.n[0]||'?',44)}<div style="flex:1;min-width:0"><b style="font-size:16px">${esc(p.n[0]||T('Аты жок','Без названия'))}</b><div style="font-size:13px;color:var(--mut)">${p.items.length?T(p.count+' даана чыгат','выходит '+p.count+' шт'):T('курамы бош','состав пуст')}</div></div><b class="tn">${fmt(prepUnit(p))} ${SOM}</b></button>`).join(''):`<div class="card" style="line-height:1.5;color:var(--mut)">${T('Даярдама — бир нече тамакка кеткен нерсе. Аны бир жолу эсептеп, анан тамакка даана менен кошосуз.','Заготовка — то, что идёт в несколько блюд. Посчитайте один раз и добавляйте в блюда штуками.')}</div>`}
- <button class="btn p" data-act="newprep">${ic('plus',20,'#fff',2.4)}${T('Жаңы даярдама','Новая заготовка')}</button></div>${tabs('preps')}`};
+ <button class="btn p" data-act="newprep">${ic('plus',20,'#fff',2.4)}${T('Жаңы даярдама','Новая заготовка')}</button></div>${tabs('products')}`};
 function prepEdit(){const pr=S.preps[UI.prepId];const sum=prepSum(pr);
  return `${hd(T('Даярдама','Заготовка'),'',UI.prepBack||'preps')}<div class="scr">
  <div class="fld" style="height:56px;background:#fff;border:1px solid var(--line);flex:none"><input id="pn" data-k="pn" value="${esc(pr.n[0])}" placeholder="${T('Аты: мисалы, котлет','Название: например, котлета')}" aria-label="${T('Аты','Название')}" autocomplete="off"></div>
@@ -439,7 +447,7 @@ SCR.prep=()=>{
 
 SCR.products=()=>{
  if(!DEMO){const list=Object.entries(S.products);
-  return `${hd(T('Азыктарым','Мои продукты'),T('Баасын бир жерде өзгөртөсүз','Цену меняете в одном месте'))}<div class="scr">${list.length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${list.map(([id,p])=>{const per=p.u==='pc'?p.p/p.q:p.p/p.q*1000;return `<button class="pc big" data-act="editp" data-v="${id}">${thumb(p.n[1],92)}<span>${pname(p)}</span><b class="tn">${per>0?(p.ref?'≈ ':'')+fmt(per)+' '+SOM+'/'+(p.u==='pc'?T('шт','шт'):p.u==='ml'?'л':T('кг','кг')):T('баасы жок','нет цены')}</b></button>`}).join('')}</div>`:`<div class="card" style="color:var(--mut);line-height:1.45">${T('Азырынча бош. Тамак түзгөндө азыктар бул жерге өзү түшөт.','Пока пусто. Когда создадите блюдо, продукты появятся здесь сами.')}</div>`}<button class="btn s" data-act="editp" data-v="new">${ic('plus',20,'var(--pine)',2.2)}${T('Жаңы азык','Новый продукт')}</button></div>${tabs('products')}`}
+  return `${hd(T('Азыктарым','Мои продукты'),T('Баасын бир жерде өзгөртөсүз','Цену меняете в одном месте'))}<div class="scr">${list.length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${list.map(([id,p])=>{const per=p.u==='pc'?p.p/p.q:p.p/p.q*1000;return `<button class="pc big" data-act="editp" data-v="${id}">${thumb(p.n[1],92)}<span>${pname(p)}</span><b class="tn">${per>0?(p.ref?'≈ ':'')+fmt(per)+' '+SOM+'/'+(p.u==='pc'?T('шт','шт'):p.u==='ml'?'л':T('кг','кг')):T('баасы жок','нет цены')}</b></button>`}).join('')}</div>`:`<div class="card" style="color:var(--mut);line-height:1.45">${T('Азырынча бош. Тамак түзгөндө азыктар бул жерге өзү түшөт.','Пока пусто. Когда создадите блюдо, продукты появятся здесь сами.')}</div>`}<button class="btn s" data-act="editp" data-v="new">${ic('plus',20,'var(--pine)',2.2)}${T('Жаңы азык','Новый продукт')}</button><button class="btn o" data-act="go" data-v="preps">${T('Даярдамалар','Заготовки')} ›</button></div>${tabs('products')}`}
  const rows=Object.entries(S.products).map(([id,p])=>{const up=p.p>p.prev;const pc=p.prev>0?Math.round((p.p/p.prev-1)*100):0;
   const per=p.u==='pc'?`${fmt(p.p/p.q)} ${SOM}/${T('шт','шт')}`:`${fmt(p.p/p.q*1000)} ${SOM}/${T('кг','кг')}`;
   return `<button class="row" data-act="editp" data-v="${id}" style="width:100%;min-height:56px"><div class="nm"><div style="font-size:15px;font-weight:600">${pname(p)}</div><div style="margin-top:2px;font-size:12px;font-weight:600;color:${up?'var(--red)':'var(--mut)'};display:flex;align-items:center;gap:2px">${up?ic('up',13,'var(--red)',2.6)+'+'+pc+'%':T('өзгөргөн жок','без изменений')}</div></div><div class="tn" style="text-align:right"><b style="font-size:16px">${per}</b><div style="font-size:12px;color:var(--mut)">${p.q>=1000&&p.u!=='pc'?T('таңгак','упаковка')+' '+(p.q/1000)+' '+T('кг','кг'):T('таңгак','упаковка')+' '+p.q+' '+unitL(p)} · ${fmt(p.p)}</div></div></button>`}).join('');
@@ -698,6 +706,8 @@ function go(s,push=true){if(!DEMO&&(s==='scan'||s==='voice')){soon();return}if(p
 function render(){
  if((['dish','wz'].includes(S.screen)&&!dish())||(!DEMO&&['welcome','scan','voice','ai'].includes(S.screen)))S.screen='home';
  if(S.screen==='prep'&&!S.preps[UI.prepId])S.screen='preps';
+ if(S.screen==='order'&&!order())S.screen='orders';
+ if(DEMO&&['orders','order','ordnew'].includes(S.screen))S.screen='home';
  const act=document.activeElement;const key=act&&act.dataset?act.dataset.k:null;const pos=act&&act.selectionStart;
  const v=$('view');const s=SCR[S.screen]?S.screen:'home';
  const keep=v.dataset.s===s&&['dish','products'].includes(s)&&false;
@@ -805,6 +815,151 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id!=='ph'||!t.files
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.sheet)closeSheet()});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.bind==='preploss'){setPath('preploss',parseFloat(t.value));render()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.bind==='preploss'){setPath('preploss',parseFloat(t.value));render()}},true);
+// ---------- orders: plan -> purchases -> result (all numbers are computed here) ----------
+const REGIONS=[['Бишкек','Бишкек'],['Чүй','Чуйская область'],['Ош','Ош'],['Жалал-Абад','Жалал-Абад'],['Ысык-Көл','Иссык-Куль'],['Нарын','Нарын'],['Талас','Талас'],['Баткен','Баткен']];
+const orders=()=>S.orders||(S.orders=[]);
+const order=()=>orders().find(o=>o.id===UI.orderId);
+const numIn=v=>{const x=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return x>0?x:0};
+const dec=x=>String(Math.round(x*100)/100).replace('.',',');
+const qtyTxt=(q,u)=>u==='pc'?Math.ceil(q-1e-9)+' '+T('даана','шт'):q>=1000?dec(q/1000)+' '+(u==='ml'?'л':'кг'):Math.round(q)+' '+(u==='ml'?'мл':'г');
+const readyDishes=()=>S.dishes.filter(d=>d.ings.length);
+const portionG=d=>d.ings.reduce((s,i)=>s+(i.t==='prep'?i.q*(S.preps[i.id].perPc||0):S.products[i.id].u==='pc'?0:i.q),0);
+const yieldOf=it=>((S.products[it.p]&&S.products[it.p].y)||100)/100;
+const unitPrice=it=>it.bq>0?it.bs/it.bq/yieldOf(it):(S.products[it.p]&&S.products[it.p].p>0?ppu(S.products[it.p]):it.est);
+const buyPrice=it=>unitPrice(it)*yieldOf(it);
+const left=it=>{const r=it.need-it.bq;return r>(it.u==='pc'?1e-6:Math.max(5,it.need*.005))?r:0}; // rounding leftovers count as bought
+function totals(o){
+ const ing=o.items.reduce((s,it)=>s+it.need*unitPrice(it),0);
+ const other=o.other.reduce((s,x)=>s+x.sum,0);
+ const cost=ing*(1+o.small/100)+o.extra*o.n+other;
+ return {cost,per:cost/o.n,spent:o.items.reduce((s,it)=>s+it.bs,0)+other,
+  rest:o.items.reduce((s,it)=>s+left(it)*buyPrice(it),0),profit:o.total-cost,
+  missing:o.items.filter(it=>!(unitPrice(it)>0)).length}
+}
+function makeOrder(d,n,kg){
+ const need={};const add=(id,q)=>need[id]=(need[id]||0)+q;
+ d.ings.forEach(i=>{if(i.t==='prep'){const pr=S.preps[i.id];pr.items.forEach(x=>add(x.p,x.q/pr.count*i.q*n))}else add(i.id,rawQ(i)*n)});
+ const items=Object.entries(need).map(([p,q])=>{const x=S.products[p];return {p,n:x.n.slice(),u:x.u,need:q,est:x.p>0?ppu(x):0,bq:0,bs:0}});
+ const o={id:'o'+Date.now(),name:d.name,n,kg,small:d.small,extra:d.pack+d.time*d.rate/60,total:Math.round(sale(d)*n),items,other:[],done:false,at:Date.now()};
+ orders().unshift(o);return o
+}
+function record(it,q,sum){
+ it.bq+=q;it.bs+=sum;const p=S.products[it.p];
+ if(p){const base=p.u==='pc'?1:1000;p.prev=p.p>0?p.p:sum/q*base;p.q=base;p.p=sum/q*base;delete p.ref}
+}
+// "рис 3 кг 540, мясо 2 кг по 750, уголь 300" -> purchases. No AI: plain rules.
+function parseBuys(o,txt){
+ let done=0;const bad=[];
+ clean(txt).split(/[;\n]|,(?!\d)|(?<!\d),/).map(s=>s.trim()).filter(Boolean).forEach(line=>{
+  let s=' '+line.toLowerCase()+' ';let q=0,u='';
+  const qm=s.match(/(\d+(?:[.,]\d+)?)\s*(килограмм[а-яё]*|кило[а-яё]*|кг|грамм[а-яё]*|гр|г|литр[а-яё]*|мл|л|штук[а-яё]*|шт|даана)(?![а-яёөүң])\.?/);
+  if(qm){q=numIn(qm[1]);const un=qm[2];if(/^(кг|кило)/.test(un)){u='g';q*=1000}else if(/^г/.test(un))u='g';else if(un==='мл')u='ml';else if(/^л/.test(un)){u='ml';q*=1000}else u='pc';s=s.replace(qm[0],' ')}
+  s=s.replace(/(\d) (?=\d{3}(?!\d))/g,'$1');
+  const per=s.match(/(?:по|килосу)\s*(\d+(?:[.,]\d+)?)/);
+  const nums=s.match(/\d+(?:[.,]\d+)?/g);
+  const name=s.replace(/\d+(?:[.,]\d+)?/g,' ').replace(/[-—:.=]+/g,' ').split(/\s+/).filter(w=>w&&!/^(сом|сомов|сома|с|по|за|на|взял[аи]?|купил[аи]?|алдым|килосу)$/.test(w)).join(' ');
+  if(!name||!nums){bad.push(line);return}
+  const cat=catOf(name);
+  const it=o.items.find(x=>{const c=catOf(x.n[1]);if(cat&&c)return c===cat;return x.n.some(n=>{const a=stem(n),b=stem(name);return a.length>2&&b.length>2&&(a.includes(b)||b.includes(a))})});
+  let sum=numIn(nums[nums.length-1]);
+  if(per)sum=numIn(per[1])*(q?(u==='pc'?q:q/1000):0);
+  if(!sum){bad.push(line);return}
+  if(!it){o.other.push({name,sum});done++;return}
+  if(q&&(u==='pc')!==(it.u==='pc')){bad.push(line);return}
+  if(!q)q=left(it)||it.need;
+  record(it,q,sum);done++
+ });
+ return {done,bad}
+}
+const homeActions=()=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+ <button class="big2 main" data-act="go" data-v="new">${ic('plus',24,'#fff',2.2)}<span>${T('Тамакты эсептөө','Посчитать блюдо')}</span></button>
+ <button class="big2" data-act="o_new">${ic('bask',24,'var(--pine)',2)}<span>${T('Жаңы заказ','Новый заказ')}</span></button></div>`;
+SCR.orders=()=>{
+ const list=orders().map(o=>{const t=totals(o);return `<button class="card" data-act="o_open" data-v="${o.id}" style="text-align:left;width:100%"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b class="disp" style="font-size:18px">${esc(o.name)} · ${o.kg?dec(o.kg)+' кг':o.n+' '+T('порция','порц.')}</b>${o.done?`<span class="chip">${T('бүттү','готово')}</span>`:''}</div><div class="tn" style="font-size:14px;color:var(--mut);margin-top:6px">${new Date(o.at).toLocaleDateString('ru-RU')} · ${T('пайда','заработок')} ${t.missing?'—':fmt(t.profit)+' '+SOM}</div></button>`}).join('');
+ return `${hd(T('Заказдар','Заказы'),T('Эмне сатып алуу жана канча табасыз','Что купить и сколько заработаете'))}<div class="scr">
+ <button class="btn p" data-act="o_new">${ic('plus',20,'#fff',2.4)}${T('Жаңы заказ','Новый заказ')}</button>
+ ${list||`<div class="card" style="color:var(--mut);line-height:1.5">${T('Мисалы: 10 кг палоого заказ келди. Тиркеме эмне сатып алуу керек экенин жана канча сом кетерин эсептейт.','Например: заказали 10 кг плова. Приложение посчитает, что купить и сколько это примерно стоит.')}</div>`}</div>${tabs('orders')}`};
+SCR.ordnew=()=>{
+ const ds=readyDishes();const f=UI.no||(UI.no={dishId:'',mode:'n',val:10});
+ const d=ds.find(x=>x.id===f.dishId)||ds[0];
+ const head=hd(T('Жаңы заказ','Новый заказ'),'','orders');
+ if(!d)return `${head}<div class="scr"><div class="card" style="text-align:center;display:flex;flex-direction:column;gap:14px;line-height:1.45">${T('Алгач тамактын курамын жазыңыз. Заказ ошонун негизинде эсептелет.','Сначала добавьте блюдо с составом. Заказ считается по нему.')}<button class="btn p" data-act="go" data-v="new">${T('Тамак кошуу','Добавить блюдо')}</button></div></div>${tabs('orders')}`;
+ f.dishId=d.id;const g=portionG(d);if(!g)f.mode='n';
+ return `${head}<div class="scr">
+ <div class="lbl">${T('Кайсы тамак?','Какое блюдо?')}</div><div class="chips">${ds.map(x=>`<button class="${x.id===d.id?'on':''}" data-act="o_dish" data-v="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+ <div class="lbl">${T('Канча?','Сколько?')}</div>
+ ${g?`<div class="pills">${[['n',T('Порция','Порций')],['kg','кг']].map(x=>`<button class="${f.mode===x[0]?'on':''}" data-act="o_mode" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`:''}
+ <div class="fld" style="background:#fff;border:1px solid var(--line)"><input id="onum" data-k="onum" inputmode="decimal" value="${dec(f.val)}" aria-label="${T('Саны','Количество')}"><span>${f.mode==='kg'?'кг':T('порция','порций')}</span></div>
+ ${g?`<div style="font-size:13px;color:var(--mut);padding:0 4px">${T('1 порция ≈ '+Math.round(g)+' г (даяр)','1 порция ≈ '+Math.round(g)+' г готового')}</div>`:''}
+ <label class="lbl" for="oreg">${T('Кайда сатып аласыз?','Где покупаете?')}</label>
+ <select id="oreg" class="sel">${REGIONS.map(r=>`<option value="${r[1]}"${(S.region||'Бишкек')===r[1]?' selected':''}>${r[S.lang==='kg'?0:1]}</option>`).join('')}</select>
+ ${S.region&&S.region!=='Бишкек'?`<div style="font-size:13px;color:var(--mut);padding:0 4px">${T('Баалар азырынча Бишкек боюнча, болжолдуу.','Подсказки цен пока по Бишкеку, считайте их примерными.')}</div>`:''}
+ <button class="btn p" data-act="o_make">${T('Сатып алуу тизмеси','Составить список покупок')}</button></div>${tabs('orders')}`};
+SCR.order=()=>{
+ const o=order(),t=totals(o);const nm=it=>it.n[S.lang==='kg'?0:1];
+ const rows=o.items.map((it,k)=>{const full=left(it)<=1e-6;return `<button class="row" data-act="o_buy" data-v="${k}" style="width:100%;min-height:60px">${thumb(it.n[1],40)}<div class="nm">${esc(nm(it))}<div style="font-size:13px;color:var(--mut);font-weight:400">${full?T('алынды: ','куплено: ')+qtyTxt(it.bq,it.u):it.bq>0?T('дагы ','ещё ')+qtyTxt(left(it),it.u):qtyTxt(it.need,it.u)}</div></div><div class="tn" style="text-align:right;font-weight:600">${full?fmt(it.bs)+' '+SOM:unitPrice(it)>0?'≈ '+fmt(left(it)*buyPrice(it)):T('баасы?','цена?')}<div style="font-size:12px;font-weight:500;color:var(--pine)">${full?'✓':T('алдым ›','купил ›')}</div></div></button>`}).join('');
+ const line=(a,b,bold)=>rc(a,b,bold);
+ return `${hd(esc(o.name),(o.kg?dec(o.kg)+' кг · ':'')+o.n+' '+T('порция','порц.'),'orders')}<div class="scr">
+ <div class="hero"><div style="font-size:13px;opacity:.85;font-weight:600">${T('Пайдаңыз','Ваш заработок')}</div><div class="disp tn" style="font-size:40px;font-weight:600;line-height:1.1">${t.missing?'—':fmt(t.profit)+' '+SOM}</div><div class="tn" style="font-size:14px;opacity:.9;margin-top:4px">${t.missing?T('Баасы жок азык бар. Аны «алдым» аркылуу жазыңыз.','Есть продукты без цены. Запишите покупку, и посчитаем.'):T('1 порциянын наркы ','Себестоимость порции ')+fmt(t.per)+' '+SOM}</div></div>
+ <div class="card"><label for="ototal" style="font-size:14px;font-weight:600">${T('Заказ үчүн канча аласыз?','Сколько берёте за заказ?')}</label><div class="fld" style="margin:8px 0 10px"><input id="ototal" data-k="ototal" inputmode="decimal" value="${o.total||''}"><span>${SOM}</span></div>
+ ${line(T('Жалпы наркы','Себестоимость всего'),fmt(t.cost)+' '+SOM)}${line(T('Сатып алынды','Уже потрачено'),fmt(t.spent)+' '+SOM)}${line(T('Дагы керек (болжол)','Осталось купить (примерно)'),'≈ '+fmt(t.rest)+' '+SOM)}</div>
+ <div class="lbl">${T('Сатып алуу тизмеси','Список покупок')}</div><div class="card" style="padding:4px 14px">${rows}${o.other.map((x,i)=>`<div class="row" style="min-height:52px"><div class="nm">${esc(x.name)}<div style="font-size:13px;color:var(--mut);font-weight:400">${T('башка чыгым','другой расход')}</div></div><b class="tn">${fmt(x.sum)} ${SOM}</b><button data-act="o_rm" data-v="${i}" aria-label="${T('Өчүрүү','Убрать')}" style="width:44px;height:44px;font-size:20px;color:var(--mut)">×</button></div>`).join('')}</div>
+ <div class="card"><label for="onote" style="font-size:15px;font-weight:600">${T('Тез жазуу','Быстрая запись')}</label><div style="font-size:13px;color:var(--mut);margin:4px 0 8px">${T('Эмне, канча, канча сомго алдыңыз','Что купили, сколько и за сколько сом')}</div><textarea id="onote" data-k="onote" rows="3" class="note" placeholder="${T('күрүч 3 кг 540, эт 2 кг по 750, көмүр 300','рис 3 кг 540, говядина 2 кг по 750, уголь 300')}">${esc(UI.note||'')}</textarea><button class="btn s" data-act="o_note" style="margin-top:8px">${T('Жазып коюу','Записать')}</button></div>
+ <button class="btn s" data-act="o_send">${ic('share',20,'var(--pine)',2)}${T('Тизмени WhatsApp’ка жөнөтүү','Отправить список в WhatsApp')}</button>
+ <button class="btn p" data-act="o_done">${o.done?T('Кайра ачуу','Открыть снова'):T('Заказ бүттү','Заказ выполнен')}</button>
+ <button data-act="o_del" style="min-height:48px;font-weight:600;color:#A33A2A">${T('Заказды өчүрүү','Удалить заказ')}</button></div>`};
+SHEET.obuy=()=>{const o=order(),it=o.items[UI.buyK],f=UI.buy;const unit=it.u==='pc'?T('даана','шт'):it.u==='ml'?'л':'кг';
+ return `<div class="grab"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="disp" style="font-size:20px;font-weight:600">${esc(it.n[S.lang==='kg'?0:1])}</div><button class="ib" data-act="close" aria-label="${T('Жабуу','Закрыть')}">×</button></div>
+ <div style="font-size:14px;color:var(--mut)">${T('Керек: ','Нужно: ')+qtyTxt(it.need,it.u)}</div>
+ <label class="lbl" for="obq">${T('Канча алдыңыз?','Сколько купили?')}</label><div class="fld" style="background:#fff"><input id="obq" data-k="obq" inputmode="decimal" value="${f.q}"><span>${unit}</span></div>
+ <label class="lbl" for="obs">${T('Канча төлөдүңүз?','Сколько заплатили всего?')}</label><div class="fld" style="background:#fff"><input id="obs" data-k="obs" inputmode="decimal" value="${f.s}" placeholder="0"><span>${SOM}</span></div>
+ <button class="btn p" data-act="o_save">${T('Сактоо','Сохранить')}</button>${it.bq>0?`<button data-act="o_clear" style="min-height:48px;font-weight:600;color:#A33A2A">${T('Бул азыктын жазуусун өчүрүү','Стереть покупки этого продукта')}</button>`:''}`};
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='onum'){UI.no.val=numIn(t.value)}
+ else if(t.id==='onote'){UI.note=t.value}
+ else if(t.id==='obq'){UI.buy.q=t.value}
+ else if(t.id==='obs'){UI.buy.s=t.value}
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='oreg'){S.region=t.value;render()}
+ else if(t.id==='ototal'){order().total=Math.round(numIn(t.value));render()}
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b||!b.dataset.act.startsWith('o_'))return;const a=b.dataset.act,v=b.dataset.v;
+ if(a==='o_new'){UI.no={dishId:'',mode:'n',val:10};go('ordnew')}
+ else if(a==='o_open'){UI.orderId=v;UI.note='';go('order')}
+ else if(a==='o_dish'){UI.no.dishId=v;render()}
+ else if(a==='o_mode'){UI.no.mode=v;UI.no.val=v==='kg'?5:10;render()}
+ else if(a==='o_make'){const f=UI.no,d=S.dishes.find(x=>x.id===f.dishId);const n=f.mode==='kg'?Math.round(f.val*1000/portionG(d)):Math.round(f.val);
+  if(!(n>=1)){toast(T('Санын жазыңыз','Впишите количество'));return}
+  if(!S.region)S.region='Бишкек';UI.orderId=makeOrder(d,n,f.mode==='kg'?f.val:0).id;UI.note='';go('order',false)}
+ else if(a==='o_buy'){UI.buyK=+v;const it=order().items[+v];UI.buy={q:left(it)>0?dec(left(it)/(it.u==='pc'?1:1000)):'',s:''};openSheet('obuy')}
+ else if(a==='o_save'){const it=order().items[UI.buyK];const q=numIn(UI.buy.q)*(it.u==='pc'?1:1000),s=numIn(UI.buy.s);
+  if(!q||!s){toast(T('Санын жана сомун жазыңыз','Впишите количество и сумму'));return}
+  record(it,q,s);closeSheet();render();toast(T('Жазылды','Записано'))}
+ else if(a==='o_clear'){const it=order().items[UI.buyK];const old=[it.bq,it.bs];it.bq=it.bs=0;UNDO=()=>{[it.bq,it.bs]=old;render()};closeSheet();render();toast(T('Өчүрүлдү','Стёрто'),true)}
+ else if(a==='o_note'){if(!(UI.note||'').trim()){toast(T('Эмне алганыңызды жазыңыз','Напишите, что купили'));return}
+  const r=parseBuys(order(),UI.note);UI.note=r.bad.join('\n');render();
+  toast(r.bad.length?T('Жазылды: '+r.done+'. Түшүнбөгөнүм талаада калды','Записано: '+r.done+'. Непонятое осталось в поле'):T('Жазылды: '+r.done,'Записано: '+r.done))}
+ else if(a==='o_rm'){const o=order();const rm=o.other.splice(+v,1)[0];UNDO=()=>{o.other.splice(+v,0,rm);render()};render();toast(T('Өчүрүлдү','Убрано'),true)}
+ else if(a==='o_send'){const o=order();const l=o.items.filter(it=>left(it)>1e-6).map(it=>'• '+it.n[S.lang==='kg'?0:1]+' — '+qtyTxt(left(it),it.u));
+  if(!l.length){toast(T('Баары алынды','Всё уже куплено'));return}
+  window.open('https://wa.me/?text='+encodeURIComponent(T('Сатып алуу: ','Купить: ')+o.name+'\n'+l.join('\n')),'_blank')}
+ else if(a==='o_done'){const o=order();o.done=!o.done;render()}
+ else if(a==='o_del'){const i=orders().findIndex(x=>x.id===UI.orderId);const rm=S.orders.splice(i,1)[0];UNDO=()=>{S.orders.splice(i,0,rm);render()};go('orders',false);toast(T('Заказ өчүрүлдү','Заказ удалён'),true)}
+});
+// tariffs: shown for information, nothing is locked yet
+const demoPlan=SCR.plan;
+SCR.plan=()=>{
+ if(DEMO)return demoPlan();
+ const card=(name,price,per,items,hot)=>`<div class="card"${hot?' style="border:2px solid var(--pine)"':''}><div style="display:flex;justify-content:space-between;align-items:baseline"><b class="disp" style="font-size:19px">${name}</b><div class="tn"><b class="disp" style="font-size:28px">${price}</b> <span style="color:var(--mut);font-size:13px">${per}</span></div></div><ul style="margin:8px 0 0;padding-left:18px;font-size:15px;line-height:1.55">${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+ return `${hd(T('Тарифтер','Тарифы'),T('Азыр баары акысыз','Сейчас всё бесплатно'))}<div class="scr">
+ <div class="tip" style="font-size:14px;line-height:1.45">${T('Төлөм жана ИИ кийин кошулат. Азырынча эч нерсе жабылган эмес.','Оплата и ИИ появятся позже. Пока ничего не закрыто.')}</div>
+ ${card(T('Бекер','Бесплатно'),'0',SOM,[T('1 тамак','1 блюдо'),T('1 чек жана 1 ИИ-сүрөт','1 чек и 1 ИИ-фото')])}
+ ${card(T('Бир жолу','Разово'),'99',SOM,[T('Дагы 1 тамак, түбөлүккө','Ещё 1 блюдо навсегда'),T('1 чек, 1 ИИ-сүрөт, 10 суроо','1 чек, 1 ИИ-фото, 10 сообщений в чат'),'КБЖУ'])}
+ ${card(T('Жазылуу','Подписка'),'349',SOM+' / '+T('ай','мес'),[T('Чексиз тамак жана заготовка','Блюда и заготовки без лимита'),T('Заказдар жана сатып алуу тизмеси','Заказы и список покупок'),T('20 чек, 5 ИИ-сүрөт, 10 суроо','20 чеков, 5 ИИ-фото, 10 сообщений в чат')],1)}
+ ${card('Pro','500',SOM+' / '+T('ай','мес'),[T('349 ичиндегинин баары','Всё из 349'),T('50 чек, 20 ИИ-сүрөт, 300 суроо','50 чеков, 20 ИИ-фото, 300 сообщений в чат'),T('Айлык пайда жана баа боюнча кеңеш','Отчёт о заработке за месяц и советы по цене')])}
+ </div>${tabs('plan')}`};
 // refresh the hint prices that the person has not replaced with their own
 if(!DEMO)Object.values(S.products).forEach(x=>{const c=catOf(x.n[1]);if(x.ref&&c&&c.p)x.p=x.prev=x.est=c.p});
 applyPal();render();
